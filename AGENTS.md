@@ -1,3 +1,149 @@
+# Gator
+
+Gator is the portfolio site for an independent web studio in Dhaka, Bangladesh. It uses React 19, TypeScript 5, Next.js 16 (App Router), Tailwind CSS 4, Three.js, and shadcn/ui with Base UI.
+
+Update this stack when the user adds technologies such as Drizzle, a database, or Better Auth.
+
+## Working agreements
+
+1. Run `npx prettier --write <file>` immediately after creating or editing each file. Claude Code formats through its hook. Every other agent runs the command manually.
+2. When a file or folder is added, removed, renamed, or repurposed, update the Project file structure section in the same change.
+3. Treat `AGENTS.md` as canonical. `CLAUDE.md` imports it. Keep shared rules and project details in `AGENTS.md`.
+4. If anything is even remotely unclear, ask the user before acting.
+5. Follow Conventional Commits using the `conventional-commit` skill.
+
+## Skills
+
+| Name                  | Source                                                                          | When to use                                                                       |
+| --------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `frontend-design`     | [vercel-labs/agent-eval](https://github.com/vercel-labs/agent-eval)             | Design or implement pages and UI components.                                      |
+| `tailwind-v4`         | [mastra-ai/mastra](https://github.com/mastra-ai/mastra)                         | Write, review, or refactor Tailwind v4 classes and CSS-first theme configuration. |
+| `tailwind-4-docs`     | [lombiq/tailwind-agent-skills](https://github.com/lombiq/tailwind-agent-skills) | Look up Tailwind v4 utilities, variants, configuration, and migration details.    |
+| `conventional-commit` | [github/awesome-copilot](https://github.com/github/awesome-copilot)             | Draft or validate Conventional Commit messages.                                   |
+| `create-readme`       | [github/awesome-copilot](https://github.com/github/awesome-copilot)             | Create or revise the project README.                                              |
+| `postgres-drizzle`    | [ccheney/robust-skills](https://github.com/ccheney/robust-skills)               | Write or review PostgreSQL schemas, queries, migrations, or Drizzle ORM code.     |
+
+## Commands
+
+| Command                | Purpose                                     |
+| ---------------------- | ------------------------------------------- |
+| `npm run dev`          | Start the development server.               |
+| `npm run build`        | Build the production application.           |
+| `npm run start`        | Serve the production build.                 |
+| `npm run lint`         | Run ESLint.                                 |
+| `npm run format`       | Format the repository using Prettier.       |
+| `npm run format:check` | Check repository formatting using Prettier. |
+| `npm test`             | Available once a test script is configured. |
+
+## Project file structure
+
+```text
+.                                            # Project root
+├── .agents/                                 # Project agent configuration
+│   └── skills/                              # Installed skills used by Codex
+│       ├── conventional-commit/             # Conventional Commits skill
+│       │   └── SKILL.md                     # Commit message workflow and examples
+│       ├── create-readme/                   # README authoring skill
+│       │   └── SKILL.md                     # README structure and writing guidance
+│       ├── frontend-design/                 # Interface design skill
+│       │   ├── LICENSE.txt                  # Skill license terms
+│       │   └── SKILL.md                     # Frontend design and implementation guidance
+│       ├── postgres-drizzle/                # PostgreSQL and Drizzle skill
+│       │   ├── references/                  # Database implementation guides
+│       │   │   ├── CHEATSHEET.md            # Quick Drizzle reference
+│       │   │   ├── MIGRATIONS.md            # Schema migration guidance
+│       │   │   ├── PERFORMANCE.md           # Database performance guidance
+│       │   │   ├── POSTGRES.md              # PostgreSQL-specific guidance
+│       │   │   ├── QUERIES.md               # Query patterns
+│       │   │   ├── RELATIONS.md             # Relationship modeling and queries
+│       │   │   └── SCHEMA.md                # Table and schema definitions
+│       │   └── SKILL.md                     # PostgreSQL and Drizzle entry point
+│       ├── tailwind-4-docs/                 # Tailwind CSS v4 documentation skill
+│       │   ├── references/                  # Documentation source and usage notes
+│       │   │   ├── docs-source.txt          # Upstream documentation source
+│       │   │   ├── engineering-playbook.md  # Tailwind engineering workflow
+│       │   │   └── gotchas.md               # Common Tailwind pitfalls
+│       │   ├── scripts/                     # Documentation tooling
+│       │   │   └── sync_tailwind_docs.py    # Syncs the Tailwind documentation snapshot
+│       │   └── SKILL.md                     # Tailwind documentation lookup workflow
+│       └── tailwind-v4/                     # Tailwind CSS v4 usage skill
+│           └── SKILL.md                     # CSS-first configuration and migration guidance
+├── .claude/                                 # Claude Code project configuration
+│   ├── hooks/                               # Claude Code hook scripts
+│   │   └── format.mjs                       # Formats edited files with Prettier
+│   ├── settings.json                        # Registers the PostToolUse formatting hook
+│   └── skills/                              # Symlinks to the installed skills
+│       ├── conventional-commit              # Commit message skill symlink
+│       ├── create-readme                    # README authoring skill symlink
+│       ├── frontend-design                  # Frontend design skill symlink
+│       ├── postgres-drizzle                 # PostgreSQL and Drizzle skill symlink
+│       ├── tailwind-4-docs                  # Tailwind documentation skill symlink
+│       └── tailwind-v4                      # Tailwind usage skill symlink
+├── .gitattributes                           # Git attributes for repository files
+├── .gitignore                               # Git ignore rules
+├── .prettierignore                          # Paths excluded from formatting
+├── .prettierrc                              # Prettier and Tailwind class sorting options
+├── .vscode/                                 # VS Code workspace configuration
+│   └── settings.json                        # Workspace TypeScript tooling setting
+├── AGENTS.md                                # Canonical agent instructions and repository inventory
+├── CLAUDE.md                                # AGENTS.md import and Claude Code notes
+├── README.md                                # Project overview and setup instructions
+├── app/                                     # Next.js routes and application styles
+│   ├── components/                          # Components colocated with app routes
+│   │   └── NavBar.tsx                       # Client navigation component
+│   ├── favicon.ico                          # Browser tab icon
+│   ├── globals.css                          # Tailwind CSS entry point and global theme
+│   ├── layout.tsx                           # Root layout, metadata, and fonts
+│   ├── page.tsx                             # Home page, 3D hero, and project carousel
+│   └── work/                                # Work route segment
+│       └── page.tsx                         # Work page, case studies, and animations
+├── components/                              # Reusable components
+│   └── ui/                                  # shadcn/ui primitives
+│       ├── button.tsx                       # Button and its style variants
+│       └── label.tsx                        # Form label primitive
+├── components.json                          # shadcn/ui configuration
+├── eslint.config.mjs                        # ESLint flat configuration
+├── lib/                                     # Shared utilities
+│   └── utils.ts                             # Class name utility export
+├── next.config.ts                           # Next.js configuration
+├── package-lock.json                        # Resolved npm dependency versions
+├── package.json                             # npm dependencies and scripts
+├── postcss.config.mjs                       # Tailwind CSS PostCSS integration
+├── public/                                  # Static files served at the site root
+│   ├── cd-poster.jpg                        # Poster for the rotating CD video
+│   ├── file.svg                             # Starter file icon
+│   ├── gator-g.glb                          # Home page 3D G model
+│   ├── gator-gba.glb                        # Work page 3D handheld model
+│   ├── gator-logo.png                       # Gator wordmark used on the site
+│   ├── globe.svg                            # Starter globe icon
+│   ├── logo.png                             # Additional logo image
+│   ├── next.svg                             # Next.js starter logo
+│   ├── project-bilai.jpg                    # Bilai project cover
+│   ├── project-clean.jpg                    # Clean project cover
+│   ├── project-giftour.jpg                  # Giftour project cover
+│   ├── projects/                            # Project images
+│   │   ├── bilai.png                        # Bilai project image
+│   │   ├── clean.png                        # Clean project image
+│   │   └── giftour.png                      # Giftour project image
+│   ├── revolution-909.mp3                   # Work page audio track
+│   ├── rotating-cd.mp4                      # Work page CD animation
+│   ├── starfield.gif                        # Animated starfield background
+│   ├── starfield.mp4                        # Starfield video
+│   ├── terrain-poster.jpg                   # Poster for the wireframe terrain video
+│   ├── vercel.svg                           # Vercel starter logo
+│   ├── window.svg                           # Starter window icon
+│   └── wireframe-terrain.mp4                # Work page terrain animation
+├── skills-lock.json                         # Installed skill sources and revisions
+└── tsconfig.json                            # TypeScript configuration and path aliases
+```
+
+## Architecture notes
+
+- `app/layout.tsx` wraps `/` and `/work` and loads global CSS, fonts, and metadata.
+- Both pages use client components for their Three.js scenes and interactive UI. Project content is defined in the route files.
+- Tailwind v4 theme tokens live in `app/globals.css`. Shared shadcn/ui primitives live in `components/ui/`.
+- Images, video, audio, and GLB models are served from `public/`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
