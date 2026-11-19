@@ -55,7 +55,13 @@ const meshNames: Record<Action, string> = {
    GAMEBOY
    Model, screen, physical buttons, rotation, zoom and related styles
 *   ================================================================ */
-function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: number) => void }) {
+function Gameboy({
+  selected,
+  onSelect,
+}: {
+  selected: number;
+  onSelect: (index: number) => void;
+}) {
   const router = useRouter();
   const host = useRef<HTMLDivElement>(null);
   const index = useRef(selected);
@@ -78,14 +84,19 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
       }
       if (action === "a" || action === "start") {
         if (navigation.current) clearTimeout(navigation.current);
-        const url = `https://www.instagram.com/gator.gd/p/` + `${projects[index.current].post}/`;
+        const url =
+          `https://www.instagram.com/gator.gd/p/` +
+          `${projects[index.current].post}/`;
         navigation.current = setTimeout(() => {
           window.location.assign(url);
         }, 100);
         return;
       }
       index.current =
-        (index.current + (["left", "up"].includes(action) ? -1 : 1) + projects.length) % projects.length;
+        (index.current +
+          (["left", "up"].includes(action) ? -1 : 1) +
+          projects.length) %
+        projects.length;
       onSelect(index.current);
       drawScreen.current();
     };
@@ -101,12 +112,17 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
         powerPreference: "low-power",
       });
     } catch {
-      setError("Your browser could not start 3D. Open a project below or reload to try again.");
+      setError(
+        "Your browser could not start 3D. Open a project below or reload to try again.",
+      );
       return;
     }
     const canvas = renderer.domElement;
     canvas.tabIndex = 0;
-    canvas.setAttribute("aria-label", "Game Boy: drag to rotate; arrows browse; A opens; B returns.");
+    canvas.setAttribute(
+      "aria-label",
+      "Game Boy: drag to rotate; arrows browse; A opens; B returns.",
+    );
     mount.appendChild(canvas);
     const scene = new THREE.Scene();
     const pivot = new THREE.Group();
@@ -159,7 +175,10 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
       const height = Math.max(1, mount.clientHeight);
       const half = radius * 1.04 * Math.max(1, height / width);
       renderer.setPixelRatio(
-        Math.min(devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.25 : 1.7),
+        Math.min(
+          devicePixelRatio || 1,
+          matchMedia("(pointer: coarse)").matches ? 1.25 : 1.7,
+        ),
       );
       renderer.setSize(width, height);
       camera.left = (-half * width) / height;
@@ -209,7 +228,11 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
       ctx.font = `400 54px ${archivo.style.fontFamily}`;
       ctx.fillText(current.title.toUpperCase(), 26, 450);
       ctx.font = `500 20px ${mono.style.fontFamily}`;
-      ctx.fillText(projects.map((_, i) => (i === index.current ? "●" : "○")).join(" "), 26, 490);
+      ctx.fillText(
+        projects.map((_, i) => (i === index.current ? "●" : "○")).join(" "),
+        26,
+        490,
+      );
       ctx.fillText("A : INSTAGRAM", 560, 490);
       ctx.fillStyle = "#19381918";
       for (let line = 0; line < 512; line += 5) {
@@ -222,27 +245,50 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
     function render(now: number) {
       frame = 0;
       if (disposed || document.hidden) return;
-      const ease = motion.matches ? 1 : 1 - Math.exp(-Math.min(40, now - previous || 16) / 55);
+      const ease = motion.matches
+        ? 1
+        : 1 - Math.exp(-Math.min(40, now - previous || 16) / 55);
       previous = now;
       pivot.quaternion.slerp(target, ease);
       let moving = pivot.quaternion.angleTo(target) > 0.001;
       buttons.forEach(({ node, z, rotation, amount }, name) => {
-        const active = pressed && meshNames[pressed.action] === name && (pressed.held || now < pressed.until);
-        const next = motion.matches ? 0 : THREE.MathUtils.lerp(amount, active ? 1 : 0, 0.3);
+        const active =
+          pressed &&
+          meshNames[pressed.action] === name &&
+          (pressed.held || now < pressed.until);
+        const next = motion.matches
+          ? 0
+          : THREE.MathUtils.lerp(amount, active ? 1 : 0, 0.3);
         buttons.get(name)!.amount = next;
         node.position.z = z - next * (name === "gba_dpad" ? 0.0002 : 0.002);
         node.rotation.copy(rotation);
         node.traverse((child) => {
-          if (child instanceof THREE.Mesh && child.material instanceof THREE.ShaderMaterial) {
+          if (
+            child instanceof THREE.Mesh &&
+            child.material instanceof THREE.ShaderMaterial
+          ) {
             child.material.uniforms.press.value = next;
           }
         });
         if (name === "gba_dpad" && pressed) {
-          node.rotation.x += next * (pressed.action === "up" ? -0.18 : pressed.action === "down" ? 0.18 : 0);
+          node.rotation.x +=
+            next *
+            (pressed.action === "up"
+              ? -0.18
+              : pressed.action === "down"
+                ? 0.18
+                : 0);
           node.rotation.y +=
-            next * (pressed.action === "left" ? -0.18 : pressed.action === "right" ? 0.18 : 0);
+            next *
+            (pressed.action === "left"
+              ? -0.18
+              : pressed.action === "right"
+                ? 0.18
+                : 0);
         }
-        moving ||= Math.abs(next - (active ? 1 : 0)) > 0.001 || Boolean(active && !pressed?.held);
+        moving ||=
+          Math.abs(next - (active ? 1 : 0)) > 0.001 ||
+          Boolean(active && !pressed?.held);
       });
       renderer.render(scene, camera);
       if (moving || mode === "rotate") schedule();
@@ -280,7 +326,9 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
       object.traverse((node) => {
         if (!(node instanceof THREE.Mesh)) return;
         node.geometry.dispose();
-        const materials = Array.isArray(node.material) ? node.material : [node.material];
+        const materials = Array.isArray(node.material)
+          ? node.material
+          : [node.material];
         for (const material of materials) {
           if (material instanceof THREE.ShaderMaterial) {
             Object.values(material.uniforms).forEach(({ value }) => {
@@ -322,7 +370,8 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
         body.add(screen);
         body.updateMatrixWorld(true);
         body.traverse((node) => {
-          if (!(node instanceof THREE.Mesh) || !node.visible || node === screen) return;
+          if (!(node instanceof THREE.Mesh) || !node.visible || node === screen)
+            return;
           const original = node.material as THREE.MeshStandardMaterial;
           node.material = new THREE.ShaderMaterial({
             uniforms: {
@@ -382,7 +431,9 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
             if (!(node instanceof THREE.Mesh) || !node.visible) return;
             const positions = node.geometry.getAttribute("position");
             for (let i = 0; i < positions.count; i++) {
-              point.fromBufferAttribute(positions, i).applyMatrix4(node.matrixWorld);
+              point
+                .fromBufferAttribute(positions, i)
+                .applyMatrix4(node.matrixWorld);
               visit(point);
             }
           });
@@ -447,7 +498,9 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
           1 - ((event.clientY - rect.top) / rect.height) * 2,
         );
         ray.setFromCamera(pointer, camera);
-        const hit = ray.intersectObject(pivot, true).find((entry) => entry.object.visible);
+        const hit = ray
+          .intersectObject(pivot, true)
+          .find((entry) => entry.object.visible);
         action = null;
         if (hit) {
           let node: THREE.Object3D | null = hit.object;
@@ -456,7 +509,9 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
           }
           if (node) {
             action =
-              (Object.keys(meshNames) as Action[]).find((key) => meshNames[key] === node!.name) ?? null;
+              (Object.keys(meshNames) as Action[]).find(
+                (key) => meshNames[key] === node!.name,
+              ) ?? null;
             if (node.name === "gba_dpad") {
               const local = node.worldToLocal(hit.point.clone());
               action =
@@ -475,10 +530,14 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
         if (!action && event.pointerType !== "mouse") {
           pivot.updateMatrixWorld(true);
           const anchors: [Action, THREE.Vector3][] = [];
-          for (const [key, name] of Object.entries(meshNames) as [Action, string][]) {
+          for (const [key, name] of Object.entries(meshNames) as [
+            Action,
+            string,
+          ][]) {
             if (["up", "down", "left", "right"].includes(key)) continue;
             const node = buttons.get(name)?.node;
-            if (node) anchors.push([key, node.getWorldPosition(new THREE.Vector3())]);
+            if (node)
+              anchors.push([key, node.getWorldPosition(new THREE.Vector3())]);
           }
           const dpad = buttons.get("gba_dpad")?.node;
           if (dpad) {
@@ -488,7 +547,10 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
               ["up", 0, 0.006],
               ["down", 0, -0.006],
             ] as [Action, number, number][]) {
-              anchors.push([key, dpad.localToWorld(new THREE.Vector3(dx, dy, 0.002))]);
+              anchors.push([
+                key,
+                dpad.localToWorld(new THREE.Vector3(dx, dy, 0.002)),
+              ]);
             }
           }
           let nearest = 26;
@@ -512,7 +574,10 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
       "pointermove",
       (event) => {
         if (!mode || event.pointerId !== activePointer) return;
-        if (event.pointerType === "mouse" && !(event.buttons & (mode === "zoom" ? 4 : 1))) {
+        if (
+          event.pointerType === "mouse" &&
+          !(event.buttons & (mode === "zoom" ? 4 : 1))
+        ) {
           reset();
           return;
         }
@@ -522,7 +587,9 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
           Math.hypot(event.clientX - startX, event.clientY - startY) >
           (event.pointerType === "mouse" ? 4 : 10);
         if (mode === "rotate") {
-          const speed = (Math.PI * 2) / Math.max(320, Math.min(mount.clientWidth, mount.clientHeight));
+          const speed =
+            (Math.PI * 2) /
+            Math.max(320, Math.min(mount.clientWidth, mount.clientHeight));
           const delta = new THREE.Quaternion().setFromEuler(
             new THREE.Euler(
               event.shiftKey ? 0 : dy * speed,
@@ -572,7 +639,11 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
       (event) => {
         if (mode !== "zoom" || event.ctrlKey || event.metaKey) return;
         event.preventDefault();
-        zoom = THREE.MathUtils.clamp(zoom * Math.exp(-event.deltaY * 0.0017), 0.72, 1.35);
+        zoom = THREE.MathUtils.clamp(
+          zoom * Math.exp(-event.deltaY * 0.0017),
+          0.72,
+          1.35,
+        );
         fit();
         schedule();
       },
@@ -593,7 +664,11 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
           enter: "a",
           b: "b",
         };
-        if ((event.shiftKey && key.startsWith("arrow")) || key === "q" || key === "e") {
+        if (
+          (event.shiftKey && key.startsWith("arrow")) ||
+          key === "q" ||
+          key === "e"
+        ) {
           event.preventDefault();
           target.premultiply(
             new THREE.Quaternion().setFromEuler(
@@ -674,13 +749,19 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
     [],
   );
   return (
-    <section className="gator-stage flex min-h-0 flex-1 flex-col" aria-label="Interactive Gameboy">
+    <section
+      className="gator-stage flex min-h-0 flex-1 flex-col"
+      aria-label="Interactive Gameboy"
+    >
       {/* Gameboy */}
       <div ref={host} className="gator-model relative min-h-0 flex-1" />
       {error && (
         <p role="status" className="pb-3 text-center text-xs text-[#b9dca4]">
           {error}{" "}
-          <a href={`https://www.instagram.com/gator.gd/p/${project.post}/`} className="underline">
+          <a
+            href={`https://www.instagram.com/gator.gd/p/${project.post}/`}
+            className="underline"
+          >
             View {project.title}
           </a>
         </p>
@@ -704,9 +785,21 @@ function Gameboy({ selected, onSelect }: { selected: number; onSelect: (index: n
         {project.title}, project {selected + 1} of 3.
       </p>
       <style jsx global>{`
-        .gator-model { width: 100%; min-height: 220px; }
-        .gator-model canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; cursor: grab; }
-        .gator-model canvas:active { cursor: grabbing; }
+        .gator-model {
+          width: 100%;
+          min-height: 220px;
+        }
+        .gator-model canvas {
+          display: block;
+          width: 100%;
+          height: 100%;
+          touch-action: none;
+          outline: none;
+          cursor: grab;
+        }
+        .gator-model canvas:active {
+          cursor: grabbing;
+        }
       `}</style>
     </section>
   );
@@ -774,7 +867,10 @@ function Music() {
     }
   }
   return (
-    <aside className={`gator-music flex items-center gap-4 ${mono.className}`} aria-label="Soundtrack">
+    <aside
+      className={`gator-music flex items-center gap-4 ${mono.className}`}
+      aria-label="Soundtrack"
+    >
       <div className="text-right text-[9px]">
         <p className="gator-track-name">REVOLUTION 909</p>
         <p className="gator-track-artist mt-1 text-[#adb8a4]">DAFT PUNK</p>
@@ -799,7 +895,10 @@ function Music() {
           aria-hidden="true"
           className="h-full w-full object-cover"
         />
-        <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-xs">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 grid place-items-center text-xs"
+        >
           {playing ? "Ⅱ" : "▶"}
         </span>
       </button>
@@ -851,7 +950,10 @@ function Background() {
     };
   }, []);
   return (
-    <div className="gator-background pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div
+      className="gator-background pointer-events-none absolute inset-0 overflow-hidden"
+      aria-hidden="true"
+    >
       {/* Stars */}
       <div
         className="gator-stars absolute inset-0 opacity-10"
@@ -919,29 +1021,93 @@ function Background() {
         preload="metadata"
       />
       <style jsx global>{`
-        .gator-background .gator-terrain { height: clamp(260px, 42vh, 520px); opacity: 0.38; filter: brightness(0.85); mix-blend-mode: screen; mask-image: linear-gradient(transparent, black 28%); }
-        .gator-background .gator-glow { position: absolute; width: 65vw; height: 80vh; min-width: 500px; border-radius: 50%; mix-blend-mode: screen; opacity: 0.65; }
-        .gator-background .gator-glow-left { left: -27vw; top: -22vh; background: radial-gradient(ellipse, #71c84830, #427b3514 30%, transparent 68%); animation: gator-left 20s ease-in-out infinite alternate; }
-        .gator-background .gator-glow-right { right: -28vw; top: 6vh; background: radial-gradient(ellipse, #51a68a24, #3963420d 35%, transparent 68%); animation: gator-right 24s ease-in-out infinite alternate; }
-        .gator-floor { position: absolute; width: 65%; height: 25%; left: 17.5%; bottom: 8%; background: radial-gradient(ellipse, #86dc4526, transparent 65%); transform: scaleY(0.45); opacity: 0.75; }
-        .gator-background .gator-vectors { opacity: 0.48; animation: gator-vectors 22s ease-in-out infinite alternate; }
-        .gator-trace { opacity: 0.45; stroke-dasharray: 60 500; animation: gator-trace 14s linear infinite; }
+        .gator-background .gator-terrain {
+          height: clamp(260px, 42vh, 520px);
+          opacity: 0.38;
+          filter: brightness(0.85);
+          mix-blend-mode: screen;
+          mask-image: linear-gradient(transparent, black 28%);
+        }
+        .gator-background .gator-glow {
+          position: absolute;
+          width: 65vw;
+          height: 80vh;
+          min-width: 500px;
+          border-radius: 50%;
+          mix-blend-mode: screen;
+          opacity: 0.65;
+        }
+        .gator-background .gator-glow-left {
+          left: -27vw;
+          top: -22vh;
+          background: radial-gradient(
+            ellipse,
+            #71c84830,
+            #427b3514 30%,
+            transparent 68%
+          );
+          animation: gator-left 20s ease-in-out infinite alternate;
+        }
+        .gator-background .gator-glow-right {
+          right: -28vw;
+          top: 6vh;
+          background: radial-gradient(
+            ellipse,
+            #51a68a24,
+            #3963420d 35%,
+            transparent 68%
+          );
+          animation: gator-right 24s ease-in-out infinite alternate;
+        }
+        .gator-floor {
+          position: absolute;
+          width: 65%;
+          height: 25%;
+          left: 17.5%;
+          bottom: 8%;
+          background: radial-gradient(ellipse, #86dc4526, transparent 65%);
+          transform: scaleY(0.45);
+          opacity: 0.75;
+        }
+        .gator-background .gator-vectors {
+          opacity: 0.48;
+          animation: gator-vectors 22s ease-in-out infinite alternate;
+        }
+        .gator-trace {
+          opacity: 0.45;
+          stroke-dasharray: 60 500;
+          animation: gator-trace 14s linear infinite;
+        }
         @keyframes gator-left {
-          to { transform: translate(18vw, 12vh) rotate(18deg); }
+          to {
+            transform: translate(18vw, 12vh) rotate(18deg);
+          }
         }
         @keyframes gator-right {
-          to { transform: translate(-12vw, -10vh) rotate(-12deg); }
+          to {
+            transform: translate(-12vw, -10vh) rotate(-12deg);
+          }
         }
         @keyframes gator-vectors {
-          to { transform: translate(18px, -12px) scale(1.025); }
+          to {
+            transform: translate(18px, -12px) scale(1.025);
+          }
         }
         @keyframes gator-trace {
-          to { stroke-dashoffset: -1120; }
+          to {
+            stroke-dashoffset: -1120;
+          }
         }
         @media (prefers-reduced-motion: reduce) {
-          .gator-background * { animation: none !important; }
-          .gator-background .gator-stars { background-image: none !important; }
-          .gator-background video { visibility: hidden; }
+          .gator-background * {
+            animation: none !important;
+          }
+          .gator-background .gator-stars {
+            background-image: none !important;
+          }
+          .gator-background video {
+            visibility: hidden;
+          }
         }
       `}</style>
     </div>
@@ -1058,7 +1224,9 @@ export default function Work() {
               i
             </button>
             <div>
-              <p className={`text-[10px] tracking-widest text-[#adba9f] ${mono.className}`}>
+              <p
+                className={`text-[10px] tracking-widest text-[#adba9f] ${mono.className}`}
+              >
                 0{selected + 1} / 03
               </p>
               <h1
@@ -1114,18 +1282,23 @@ export default function Work() {
                 ["MUSIC", "Click the CD to play or pause Revolution 909."],
               ].map(([label, description]) => (
                 <div key={label} className="grid grid-cols-[78px_1fr] gap-3">
-                  <dt className={`text-[10px] font-medium leading-[1.6] text-[#aee77e] ${mono.className}`}>
+                  <dt
+                    className={`text-[10px] font-medium leading-[1.6] text-[#aee77e] ${mono.className}`}
+                  >
                     {label}
                   </dt>
-                  <dd className="m-0 text-xs leading-[1.6] text-[#d5decf]">{description}</dd>
+                  <dd className="m-0 text-xs leading-[1.6] text-[#d5decf]">
+                    {description}
+                  </dd>
                 </div>
               ))}
             </dl>
             <p
               className={`border-t border-[#7da45a33] pt-[15px] text-[10px] leading-[1.7] text-[#adb8a4] ${mono.className}`}
             >
-              Keyboard: arrows to browse, A / Enter to open, B for home, Escape to close the guide. Focus the
-              model and hold Shift + arrows or Q / E to rotate.
+              Keyboard: arrows to browse, A / Enter to open, B for home, Escape
+              to close the guide. Focus the model and hold Shift + arrows or Q /
+              E to rotate.
             </p>
           </div>
         )}
@@ -1141,50 +1314,160 @@ export default function Work() {
       </main>
       {/* Work page */}
       <style jsx global>{`
-        .gator-header { height: 88px; padding-inline: clamp(20px, 4vw, 76px); }
-        .gator-main { padding: 6px 40px 12px; }
-        .gator-toolbar { top: 15px; left: 40px; right: 40px; pointer-events: none; }
-        .gator-toolbar > * { pointer-events: auto; }
-        .gator-guide { top: 77px; left: 40px; }
-        .gator-stage { filter: drop-shadow(0 40px 32px #0006); }
-        .gator-menu { display: none; }
-        .gator-desktop-nav a { position: relative; padding: 15px 0; }
-        .gator-desktop-nav a::after { content: ""; position: absolute; bottom: 6px; left: 0; right: 0; height: 1px; background: #7ee34b; transform: scaleX(0); transform-origin: right; transition: transform 0.25s; }
-        .gator-desktop-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
-        .gator-mobile-nav { position: absolute; top: 100%; left: 0; right: 0; display: grid; background: #050805; border-bottom: 1px solid #374532; }
-        .gator-mobile-nav a { padding: 18px; border-top: 1px solid #374532; font-size: 13px; text-transform: uppercase; }
+        .gator-header {
+          height: 88px;
+          padding-inline: clamp(20px, 4vw, 76px);
+        }
+        .gator-main {
+          padding: 6px 40px 12px;
+        }
+        .gator-toolbar {
+          top: 15px;
+          left: 40px;
+          right: 40px;
+          pointer-events: none;
+        }
+        .gator-toolbar > * {
+          pointer-events: auto;
+        }
+        .gator-guide {
+          top: 77px;
+          left: 40px;
+        }
+        .gator-stage {
+          filter: drop-shadow(0 40px 32px #0006);
+        }
+        .gator-menu {
+          display: none;
+        }
+        .gator-desktop-nav a {
+          position: relative;
+          padding: 15px 0;
+        }
+        .gator-desktop-nav a::after {
+          content: "";
+          position: absolute;
+          bottom: 6px;
+          left: 0;
+          right: 0;
+          height: 1px;
+          background: #7ee34b;
+          transform: scaleX(0);
+          transform-origin: right;
+          transition: transform 0.25s;
+        }
+        .gator-desktop-nav a:hover::after {
+          transform: scaleX(1);
+          transform-origin: left;
+        }
+        .gator-mobile-nav {
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          display: grid;
+          background: #050805;
+          border-bottom: 1px solid #374532;
+        }
+        .gator-mobile-nav a {
+          padding: 18px;
+          border-top: 1px solid #374532;
+          font-size: 13px;
+          text-transform: uppercase;
+        }
         .gator-work button:focus-visible,
-        .gator-work a:focus-visible { outline: 2px solid #a4e57b; outline-offset: 4px; }
+        .gator-work a:focus-visible {
+          outline: 2px solid #a4e57b;
+          outline-offset: 4px;
+        }
         @media (max-width: 900px) {
-          .gator-main { padding-inline: 24px; }
-          .gator-toolbar { left: 24px; right: 24px; gap: 16px; }
-          .gator-guide { left: 24px; }
-          .gator-cd { width: 66px; height: 66px; }
+          .gator-main {
+            padding-inline: 24px;
+          }
+          .gator-toolbar {
+            left: 24px;
+            right: 24px;
+            gap: 16px;
+          }
+          .gator-guide {
+            left: 24px;
+          }
+          .gator-cd {
+            width: 66px;
+            height: 66px;
+          }
         }
         @media (max-width: 760px) {
-          .gator-header { height: 70px; padding-inline: 20px; }
-          .gator-logo { width: 108px; }
-          .gator-desktop-nav { display: none; }
-          .gator-menu { display: grid; place-items: center; width: 44px; height: 44px; }
-          .gator-toolbar { top: 8px; }
-          .gator-toolbar h1 { font-size: clamp(25px, 6vw, 36px); }
-          .gator-guide { top: 70px; }
+          .gator-header {
+            height: 70px;
+            padding-inline: 20px;
+          }
+          .gator-logo {
+            width: 108px;
+          }
+          .gator-desktop-nav {
+            display: none;
+          }
+          .gator-menu {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+          }
+          .gator-toolbar {
+            top: 8px;
+          }
+          .gator-toolbar h1 {
+            font-size: clamp(25px, 6vw, 36px);
+          }
+          .gator-guide {
+            top: 70px;
+          }
         }
         @media (max-width: 600px) {
-          .gator-main { padding: 4px 18px 10px; min-height: 500px; }
-          .gator-toolbar { left: 18px; right: 18px; gap: 12px; }
-          .gator-toolbar h1 { font-size: 25px; }
-          .gator-guide { left: 18px; }
+          .gator-main {
+            padding: 4px 18px 10px;
+            min-height: 500px;
+          }
+          .gator-toolbar {
+            left: 18px;
+            right: 18px;
+            gap: 12px;
+          }
+          .gator-toolbar h1 {
+            font-size: 25px;
+          }
+          .gator-guide {
+            left: 18px;
+          }
           .gator-track-name,
-          .gator-track-artist { display: none; }
-          .gator-music { gap: 8px; }
-          .gator-music [role="status"] { max-width: 105px; font-size: 8px; line-height: 1.6; }
-          .gator-cd { width: 48px; height: 48px; }
-          .gator-work footer { font-size: 8px; }
-          .gator-background .gator-terrain { height: 32vh; min-height: 220px; }
+          .gator-track-artist {
+            display: none;
+          }
+          .gator-music {
+            gap: 8px;
+          }
+          .gator-music [role="status"] {
+            max-width: 105px;
+            font-size: 8px;
+            line-height: 1.6;
+          }
+          .gator-cd {
+            width: 48px;
+            height: 48px;
+          }
+          .gator-work footer {
+            font-size: 8px;
+          }
+          .gator-background .gator-terrain {
+            height: 32vh;
+            min-height: 220px;
+          }
         }
         @media (prefers-reduced-motion: reduce) {
-          .gator-work * { transition: none !important; }
+          .gator-work * {
+            transition: none !important;
+          }
         }
       `}</style>
     </div>
