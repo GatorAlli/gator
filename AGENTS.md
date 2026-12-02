@@ -112,7 +112,7 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 ├── public/                                  # Static files served at the site root
 │   ├── cd-poster.jpg                        # Poster for the rotating CD video
 │   ├── file.svg                             # Starter file icon
-│   ├── gator-g.glb                          # Home page 3D G model
+│   ├── gator-3d.glb                         # Home page 3D GATOR logo model
 │   ├── gator-gba.glb                        # Work page 3D handheld model
 │   ├── gator-logo.png                       # Gator wordmark used on the site
 │   ├── globe.svg                            # Starter globe icon

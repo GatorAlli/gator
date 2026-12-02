@@ -59,11 +59,13 @@ function RotatingG() {
     canvas.tabIndex = 0;
     canvas.setAttribute(
       "aria-label",
-      "Rotating green G sculpture. Drag or use arrow keys to explore.",
+      "3D GATOR logo sculpture. Drag or use arrow keys to explore.",
     );
     host.appendChild(canvas);
     const scene = new THREE.Scene(),
-      pivot = new THREE.Group();
+      pivot = new THREE.Group(),
+      model = new THREE.Group(),
+      modelSize = new THREE.Vector3();
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 30);
     camera.position.z = 5.6;
     scene.add(pivot, new THREE.HemisphereLight(0xe4f2b8, 0x143419, 1));
@@ -115,8 +117,19 @@ function RotatingG() {
       );
       renderer.setSize(w, h);
       camera.aspect = w / h;
-      camera.position.z = w / h < 0.8 ? 6.2 : 5.6;
+      camera.position.z = 5.6;
       camera.updateProjectionMatrix();
+      /* Scale the word to fill ~88% of the visible width or ~70% of the height */
+      if (modelSize.x > 0) {
+        const viewH =
+          2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 5.6;
+        model.scale.setScalar(
+          Math.min(
+            (viewH * camera.aspect * 0.88) / modelSize.x,
+            (viewH * 0.7) / modelSize.y,
+          ),
+        );
+      }
       schedule();
     }
     function schedule() {
@@ -136,10 +149,11 @@ function RotatingG() {
       const ease = motion.matches ? 1 : 1 - Math.exp(-dt / 0.09);
       currentX += (targetX - currentX) * ease;
       currentY += (targetY - currentY) * ease;
+      /* Gentle sway keeps the word readable instead of spinning it backwards */
       pivot.rotation.set(
-        0.22 + currentX,
-        -0.35 + currentY - clock * 0.22,
-        -0.3,
+        0.12 + currentX,
+        -0.25 + currentY + Math.sin(clock * 0.45) * 0.4,
+        -0.05,
       );
       pivot.position.y = motion.matches ? 0 : Math.sin(clock * 0.55) * 0.04;
       renderer.render(scene, camera);
@@ -150,25 +164,24 @@ function RotatingG() {
         schedule();
     }
     new GLTFLoader().load(
-      "/gator-g.glb",
+      "/gator-3d.glb",
       (gltf) => {
         if (!alive) {
           dispose(gltf.scene);
           return;
         }
-        gltf.scene.traverse((node) => {
-          if (!(node instanceof THREE.Mesh)) return;
-          for (const material of Array.isArray(node.material)
-            ? node.material
-            : [node.material]) {
-            if (!(material instanceof THREE.MeshStandardMaterial)) continue;
-            material.color.set("#21582b");
-            material.roughness = 0.32;
-            material.metalness = 0.55;
-            material.envMapIntensity = 0.7;
-          }
-        });
-        pivot.add(gltf.scene);
+        /* The GLB ships a 200x200 floor plane; drop it so only the letters render */
+        const floor = gltf.scene.getObjectByName("Graphite_floor");
+        if (floor) {
+          floor.removeFromParent();
+          dispose(floor);
+        }
+        /* Center the letters on the pivot and remember their size for fit() */
+        const box = new THREE.Box3().setFromObject(gltf.scene);
+        box.getSize(modelSize);
+        gltf.scene.position.sub(box.getCenter(new THREE.Vector3()));
+        model.add(gltf.scene);
+        pivot.add(model);
         setReady(true);
         fit();
       },
