@@ -2022,6 +2022,14 @@ export default function Home() {
             gap: 40px;
           }
         }
+        /* Phones: Email on the left edge, Instagram on the right edge. */
+        @media (max-width: 760px) {
+          .gator-home .contact-channels {
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 24px;
+          }
+        }
         @media (max-width: 520px) {
           .gator-home .contact {
             padding-top: 64px;
@@ -2030,9 +2038,8 @@ export default function Home() {
           .gator-home .contact h2 {
             margin-bottom: 40px;
           }
-          .gator-home .contact-channels {
-            flex-direction: column;
-            gap: 8px;
+          .gator-home .contact-channel {
+            gap: 10px;
           }
           .gator-home .site-footer {
             padding-top: 40px;
@@ -2312,6 +2319,12 @@ export default function Home() {
         @media (prefers-reduced-motion: reduce) {
           .gator-home .back-to-top {
             transition: none;
+          }
+        }
+        /* Phones scroll fast enough on their own. */
+        @media (max-width: 760px) {
+          .gator-home .back-to-top {
+            display: none;
           }
         }
       `}</style>
