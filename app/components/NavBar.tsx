@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { publicAssetPath } from "@/lib/utils";
 import { usePathname } from "next/navigation";
 import { IBM_Plex_Mono } from "next/font/google";
 
@@ -11,6 +12,7 @@ const mono = IBM_Plex_Mono({
 
 export default function Navbar() {
   const pathname = usePathname();
+  const isWorkPage = pathname === "/work" || pathname === "/work/";
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -36,15 +38,12 @@ export default function Navbar() {
         aria-label="Gator homepage"
         onClick={() => setMenuOpen(false)}
       >
-        <img src="/gator-logo.png" alt="Gator" />
+        <img src={publicAssetPath("/gator-logo.png")} alt="Gator" />
       </Link>
 
       {/* navigation */}
       <nav className="desktop-nav" aria-label="Main navigation">
-        <Link
-          href="/work"
-          aria-current={pathname === "/work" ? "page" : undefined}
-        >
+        <Link href="/work" aria-current={isWorkPage ? "page" : undefined}>
           Work
         </Link>
 
@@ -88,7 +87,7 @@ export default function Navbar() {
         >
           <Link
             href="/work"
-            aria-current={pathname === "/work" ? "page" : undefined}
+            aria-current={isWorkPage ? "page" : undefined}
             onClick={() => setMenuOpen(false)}
           >
             Work

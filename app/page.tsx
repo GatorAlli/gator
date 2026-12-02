@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { publicAssetPath } from "@/lib/utils";
 import ContactForm from "./components/ContactForm";
 import {
   Archivo_Black,
@@ -167,7 +168,7 @@ function RotatingG() {
         schedule();
     }
     new GLTFLoader().load(
-      "/gator-3d.glb",
+      publicAssetPath("/gator-3d.glb"),
       (gltf) => {
         if (!alive) {
           dispose(gltf.scene);
@@ -309,7 +310,12 @@ function RotatingG() {
     >
       {/* Rotating G fallback */}
       <div className="sculpture-fallback" aria-hidden="true">
-        <img src="/sculpture-poster.webp" width="850" height="700" alt="" />
+        <img
+          src={publicAssetPath("/gator-logo.png")}
+          width="480"
+          height="153"
+          alt=""
+        />
       </div>
     </div>
   );
@@ -339,7 +345,7 @@ const projects: Project[] = [
       "Find, compare, order and track local laundry services in Dhaka.",
     kind: "poster",
     href: "https://www.instagram.com/gator.gd/p/DeEAQ1BjzAy/",
-    image: "/project-clean.jpg",
+    image: publicAssetPath("/project-clean.jpg"),
     width: 1122,
     height: 1402,
     color: "#b9d66d",
@@ -352,7 +358,7 @@ const projects: Project[] = [
     kind: "site",
     href: "https://bilaibd.com",
     domain: "bilaibd.com",
-    image: "/projects/bilai.webp",
+    image: publicAssetPath("/projects/bilai.webp"),
     width: 1600,
     height: 828,
     color: "#fa7d1f",
@@ -364,7 +370,7 @@ const projects: Project[] = [
     description: "A travel-planning app for neurodivergent travellers.",
     kind: "poster",
     href: "https://www.instagram.com/gator.gd/p/DdZJfl3j2Y1/",
-    image: "/project-giftour.jpg",
+    image: publicAssetPath("/project-giftour.jpg"),
     width: 1080,
     height: 1350,
     color: "#b5c6df",
@@ -377,7 +383,7 @@ const projects: Project[] = [
     kind: "site",
     href: "https://ariq-arko-portfolio.vercel.app",
     domain: "ariq-arko-portfolio.vercel.app",
-    image: "/projects/ariq-arko.webp",
+    image: publicAssetPath("/projects/ariq-arko.webp"),
     width: 1600,
     height: 829,
     color: "#aa0dff",
@@ -390,7 +396,7 @@ const projects: Project[] = [
     kind: "site",
     href: "https://felixbd.com",
     domain: "felixbd.com",
-    image: "/projects/felix.webp",
+    image: publicAssetPath("/projects/felix.webp"),
     width: 1600,
     height: 733,
     color: "#155430",
@@ -826,7 +832,12 @@ export default function Home() {
       {/* Navbar */}
       <header className="site-header">
         <Link className="header-logo" href="/" aria-label="Gator home">
-          <img src="/gator-logo.png" width="480" height="153" alt="Gator" />
+          <img
+            src={publicAssetPath("/gator-logo.png")}
+            width="480"
+            height="153"
+            alt="Gator"
+          />
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           <Link href="/work">Work</Link>

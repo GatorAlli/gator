@@ -125,6 +125,9 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 │       ├── tailwind-4-docs                  # Tailwind documentation skill symlink
 │       └── tailwind-v4                      # Tailwind usage skill symlink
 ├── .gitattributes                           # Git attributes for repository files
+├── .github/                                 # GitHub repository automation
+│   └── workflows/                           # GitHub Actions workflows
+│       └── pages.yml                        # Builds and publishes the static Next.js site
 ├── .gitignore                               # Git ignore rules
 ├── .prettierignore                          # Paths excluded from formatting
 ├── .prettierrc                              # Prettier and Tailwind class sorting options
@@ -150,7 +153,7 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 ├── components.json                          # shadcn/ui configuration
 ├── eslint.config.mjs                        # ESLint flat configuration
 ├── lib/                                     # Shared utilities
-│   └── utils.ts                             # Class name utility export
+│   └── utils.ts                             # Class name and public asset path utilities
 ├── next.config.ts                           # Next.js configuration
 ├── package-lock.json                        # Resolved npm dependency versions
 ├── package.json                             # npm dependencies and scripts
@@ -191,7 +194,8 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 - `app/layout.tsx` wraps `/` and `/work` and loads global CSS, fonts, and metadata.
 - Both pages use client components for their Three.js scenes and interactive UI. Project content is defined in the route files.
 - Tailwind v4 theme tokens live in `app/globals.css`. Shared shadcn/ui primitives live in `components/ui/`.
-- Images, video, audio, and GLB models are served from `public/`.
+- Images, video, audio, and GLB models are served from `public/` through `publicAssetPath`.
+- GitHub Actions sets `GITHUB_PAGES_BASE_PATH` for a static export to GitHub Pages.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -52,4 +52,4 @@ public/                Static assets — images, GLB models, video/audio
 
 ## Deployment
 
-The app deploys well to [Vercel](https://vercel.com/new), the platform built by the Next.js team. See the [Next.js deployment docs](https://nextjs.org/docs/app/building-your-application/deploying) for other options.
+The [Gator portfolio](https://gatoralli.github.io/gator/) deploys to GitHub Pages on pushes to `main`. The workflow reads the Pages base path and publishes the static Next.js export from `out/`. You can also run the workflow manually from the repository’s Actions tab.

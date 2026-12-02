@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { publicAssetPath } from "@/lib/utils";
 import { Archivo_Black, IBM_Plex_Mono, Manrope } from "next/font/google";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -35,35 +36,35 @@ const projects: Project[] = [
     category: "Laundry booking",
     kind: "poster",
     href: "https://www.instagram.com/gator.gd/p/DeEAQ1BjzAy/",
-    image: "/project-clean.jpg",
+    image: publicAssetPath("/project-clean.jpg"),
   },
   {
     title: "bilai.",
     category: "Cat adoption",
     kind: "site",
     href: "https://bilaibd.com",
-    image: "/projects/bilai.webp",
+    image: publicAssetPath("/projects/bilai.webp"),
   },
   {
     title: "Giftour",
     category: "Inclusive travel",
     kind: "poster",
     href: "https://www.instagram.com/gator.gd/p/DdZJfl3j2Y1/",
-    image: "/project-giftour.jpg",
+    image: publicAssetPath("/project-giftour.jpg"),
   },
   {
     title: "Ariq Arko",
     category: "Personal portfolio",
     kind: "site",
     href: "https://ariq-arko-portfolio.vercel.app",
-    image: "/projects/ariq-arko.webp",
+    image: publicAssetPath("/projects/ariq-arko.webp"),
   },
   {
     title: "Felix Controls",
     category: "Building automation",
     kind: "site",
     href: "https://felixbd.com",
-    image: "/projects/felix.webp",
+    image: publicAssetPath("/projects/felix.webp"),
   },
 ];
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -396,7 +397,7 @@ function Gameboy({
     });
     /* Gameboy: load model and recreate reference lighting */
     new GLTFLoader().load(
-      "/gator-gba.glb",
+      publicAssetPath("/gator-gba.glb"),
       (gltf) => {
         if (disposed) {
           disposeObject(gltf.scene);
@@ -927,8 +928,8 @@ function Music() {
       >
         <video
           ref={cd}
-          src="/rotating-cd.mp4"
-          poster="/cd-poster.jpg"
+          src={publicAssetPath("/rotating-cd.mp4")}
+          poster={publicAssetPath("/cd-poster.jpg")}
           muted
           loop
           playsInline
@@ -945,7 +946,7 @@ function Music() {
       {/* Soundtrack */}
       <audio
         ref={audio}
-        src="/revolution-909.mp3"
+        src={publicAssetPath("/revolution-909.mp3")}
         preload="none"
         onPlaying={() => {
           if (wanted.current) setStatus("Playing");
@@ -998,7 +999,7 @@ function Background() {
       <div
         className="gator-stars absolute inset-0 opacity-10"
         style={{
-          backgroundImage: "url('/starfield.gif')",
+          backgroundImage: `url("${publicAssetPath("/starfield.gif")}")`,
           backgroundSize: "540px auto",
           backgroundPosition: "center",
         }}
@@ -1049,8 +1050,8 @@ function Background() {
       {/* bottom video */}
       <video
         ref={terrain}
-        src="/wireframe-terrain.mp4"
-        poster="/terrain-poster.jpg"
+        src={publicAssetPath("/wireframe-terrain.mp4")}
+        poster={publicAssetPath("/terrain-poster.jpg")}
         muted
         loop
         playsInline
@@ -1156,7 +1157,7 @@ export default function Work() {
       <header className="gator-header relative z-40 flex shrink-0 items-center justify-between border-b border-[#374532] bg-black">
         <Link href={HOME} aria-label="Gator home">
           <img
-            src="/gator-logo.png"
+            src={publicAssetPath("/gator-logo.png")}
             alt="Gator"
             className="gator-logo h-auto w-32 transition duration-300 hover:-translate-y-1 hover:-rotate-3 hover:drop-shadow-[0_0_10px_#79c94b66]"
           />
