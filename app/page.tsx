@@ -315,36 +315,102 @@ function RotatingG() {
   );
 }
 
-/* Rotating projects: native carousel, swipe, keyboard and Instagram links */
-const projects = [
+/* Rotating projects: native carousel, swipe, keyboard and project links.
+   "poster" cards show Instagram artwork; "site" cards show a live website. */
+type Project = {
+  title: string;
+  category: string;
+  description: string;
+  kind: "poster" | "site";
+  href: string;
+  /* Shown in the window bar of site cards. */
+  domain?: string;
+  image: string;
+  width: number;
+  height: number;
+  color: string;
+  ink: string;
+};
+const projects: Project[] = [
   {
     title: "Clean",
     category: "LAUNDRY BOOKING",
-    image: "/project-clean.jpg",
     description:
       "Find, compare, order and track local laundry services in Dhaka.",
-    post: "DeEAQ1BjzAy",
+    kind: "poster",
+    href: "https://www.instagram.com/gator.gd/p/DeEAQ1BjzAy/",
+    image: "/project-clean.jpg",
+    width: 1122,
+    height: 1402,
     color: "#b9d66d",
+    ink: "#101810",
   },
   {
     title: "bilai.",
     category: "CAT ADOPTION",
-    image: "/project-bilai.jpg",
     description: "Connecting pet parents and adopters in Bangladesh.",
-    post: "DdgzUE5j68j",
+    kind: "site",
+    href: "https://bilaibd.com",
+    domain: "bilaibd.com",
+    image: "/projects/bilai.webp",
+    width: 1600,
+    height: 828,
     color: "#fa7d1f",
+    ink: "#101810",
   },
   {
     title: "Giftour",
     category: "INCLUSIVE TRAVEL",
-    image: "/project-giftour.jpg",
     description: "A travel-planning app for neurodivergent travellers.",
-    post: "DdZJfl3j2Y1",
+    kind: "poster",
+    href: "https://www.instagram.com/gator.gd/p/DdZJfl3j2Y1/",
+    image: "/project-giftour.jpg",
+    width: 1080,
+    height: 1350,
     color: "#b5c6df",
+    ink: "#101810",
+  },
+  {
+    title: "Ariq Arko",
+    category: "PERSONAL PORTFOLIO",
+    description: "A portfolio for a Dhaka filmmaker and student leader.",
+    kind: "site",
+    href: "https://ariq-arko-portfolio.vercel.app",
+    domain: "ariq-arko-portfolio.vercel.app",
+    image: "/projects/ariq-arko.webp",
+    width: 1600,
+    height: 829,
+    color: "#aa0dff",
+    ink: "#fbf6ff",
+  },
+  {
+    title: "Felix Controls",
+    category: "BUILDING AUTOMATION",
+    description: "Building automation and energy controls engineering.",
+    kind: "site",
+    href: "https://felixbd.com",
+    domain: "felixbd.com",
+    image: "/projects/felix.webp",
+    width: 1600,
+    height: 733,
+    color: "#155430",
+    ink: "#f6f5ed",
   },
 ];
+/* Signed distance from the front card: 0 is front, ±1 the side cards,
+   ±2 tucked behind them. Works for any number of projects. */
+const offsetOf = (index: number, selected: number) => {
+  const count = projects.length;
+  const half = Math.floor(count / 2);
+  return ((index - selected + count + half) % count) - half;
+};
 function RotatingProjects() {
-  const [selected, setSelected] = useState(0);
+  /* "previous" lets a card that wraps from one end to the other skip its
+     transition instead of sliding across the whole stack. */
+  const [view, setView] = useState({ selected: 0, previous: 0 });
+  const selected = view.selected;
+  const setSelected = (index: number) =>
+    setView((value) => ({ selected: index, previous: value.selected }));
   const [interacting, setInteracting] = useState(false);
   const drag = useRef<{
     id: number;
@@ -354,7 +420,10 @@ function RotatingProjects() {
   } | null>(null);
   const suppressClick = useRef(0);
   const select = (step: number) =>
-    setSelected((value) => (value + step + projects.length) % projects.length);
+    setView((value) => ({
+      selected: (value.selected + step + projects.length) % projects.length,
+      previous: value.selected,
+    }));
   /* Auto-rotate even while the mouse rests over the cards. */
   useEffect(() => {
     if (interacting) return;
@@ -443,14 +512,37 @@ function RotatingProjects() {
         }}
       >
         {projects.map((item, index) => {
-          const relative =
-            (index - selected + projects.length) % projects.length;
-          const slot = relative === 2 ? -1 : relative;
+          const offset = offsetOf(index, selected);
+          const wrapped = Math.abs(offset - offsetOf(index, view.previous)) > 1;
+          const hidden = Math.abs(offset) > 1;
+          const art = (
+            <img
+              src={item.image}
+              alt={
+                offset === 0
+                  ? `${item.title} ${item.kind === "site" ? "website" : "project artwork"}`
+                  : ""
+              }
+              width={item.width}
+              height={item.height}
+              decoding="async"
+              draggable={false}
+            />
+          );
           return (
             <article
               key={item.title}
-              className={`project-window slot-${slot}`}
-              style={{ background: item.color }}
+              className={`project-window project-window--${item.kind}`}
+              data-wrapping={wrapped || undefined}
+              data-offset={Math.max(-3, Math.min(3, offset))}
+              inert={hidden}
+              aria-hidden={hidden || undefined}
+              style={
+                {
+                  "--card": item.color,
+                  "--ink": item.ink,
+                } as React.CSSProperties
+              }
             >
               <div className="window-bar mono">
                 <span
@@ -468,37 +560,35 @@ function RotatingProjects() {
                     ))}
                   </span>
                 </span>
-                <span aria-hidden="true">− □ ×</span>
+                {item.domain ? (
+                  <span className="window-domain">{item.domain}</span>
+                ) : null}
+                <span className="window-controls" aria-hidden="true">
+                  − □ ×
+                </span>
               </div>
-              {slot === 0 ? (
+              {offset === 0 ? (
                 <a
-                  href={`https://www.instagram.com/gator.gd/p/${item.post}/`}
-                  aria-label={`View ${item.title} on Instagram`}
+                  className="window-art"
+                  href={item.href}
+                  aria-label={
+                    item.kind === "site"
+                      ? `Visit ${item.title} at ${item.domain}`
+                      : `View ${item.title} on Instagram`
+                  }
                   draggable={false}
                 >
-                  <img
-                    src={item.image}
-                    alt={`${item.title} project artwork`}
-                    width="1122"
-                    height="1402"
-                    draggable={false}
-                  />
+                  {art}
                 </a>
               ) : (
                 <button
                   type="button"
-                  className="project-pick"
+                  className="window-art project-pick"
                   tabIndex={-1}
                   onClick={() => setSelected(index)}
                   aria-label={`Bring ${item.title} to the front`}
                 >
-                  <img
-                    src={item.image}
-                    alt=""
-                    width="1122"
-                    height="1402"
-                    draggable={false}
-                  />
+                  {art}
                 </button>
               )}
             </article>
@@ -1469,12 +1559,6 @@ export default function Home() {
           .gator-home .hero-composition {
             min-height: 480px;
           }
-          .gator-home .window-stack {
-            height: 660px;
-          }
-          .gator-home .project-window img {
-            height: 450px;
-          }
         }
         @media (max-width: 1000px) {
           .gator-home .hero-composition {
@@ -1492,12 +1576,6 @@ export default function Home() {
           .gator-home .primary-link {
             gap: 22px;
             padding: 16px;
-          }
-          .gator-home .project-window img {
-            height: 360px;
-          }
-          .gator-home .window-stack {
-            height: 560px;
           }
           .gator-home .about-grid {
             gap: 5vw;
@@ -1566,33 +1644,6 @@ export default function Home() {
           .gator-home .motion-toggle {
             margin-left: auto;
           }
-          .gator-home .window-stack {
-            height: 460px;
-            margin: 32px auto 6px;
-          }
-          .gator-home .project-window {
-            width: 86%;
-          }
-          .gator-home .project-window img {
-            height: 310px;
-          }
-          .gator-home .project-window--0 {
-            top: 105px;
-          }
-          .gator-home .project-window--1 {
-            left: 29%;
-            top: 34px;
-            transform: translateX(-50%) scale(0.67) rotate(-4deg);
-          }
-          .gator-home .project-window--2 {
-            left: 72%;
-            transform: translateX(-50%) scale(0.55) rotate(4deg);
-          }
-          .gator-home .window-bar {
-            font-size: 8px;
-            height: 34px;
-            padding: 0 10px;
-          }
           .gator-home .section-pad {
             padding-bottom: 65px;
           }
@@ -1651,12 +1702,6 @@ export default function Home() {
           .gator-home .primary-link {
             font-size: 12px;
             gap: 16px;
-          }
-          .gator-home .project-window img {
-            height: 260px;
-          }
-          .gator-home .window-stack {
-            height: 410px;
           }
         }
         .gator-home.motion-paused *,
@@ -2057,58 +2102,92 @@ export default function Home() {
             transform: rotate(-0.5deg) scale(1.035);
           }
         }
-        /* Rotating projects */
+        /* Rotating projects. Cards are placed by data-offset: 0 is the front
+                   card, ±1 the side cards, ±2 wait behind them, anything else hides. */
         .gator-home .window-stack {
+          --art-h: clamp(250px, 30vw, 380px);
+          --card-top: 105px;
           position: relative;
           perspective: 1400px;
-          height: calc(clamp(250px, 30vw, 380px) + 168px);
+          height: calc(var(--art-h) + 168px);
           max-width: 1240px;
           margin: 42px auto 0;
           overflow: hidden;
+          cursor: grab;
+          user-select: none;
+        }
+        .gator-home .window-stack:active {
+          cursor: grabbing;
         }
         .gator-home .project-window {
           position: absolute;
-          top: 105px;
+          top: var(--card-top);
           left: 50%;
           width: 48%;
           max-width: 520px;
           border: 1px solid #374532;
           border-radius: 7px;
           overflow: hidden;
+          background: var(--card);
+          color: var(--ink);
           box-shadow: 0 35px 65px #0006;
+          opacity: 0;
+          transform: translateX(-50%) scale(0.5);
           transition:
             transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
-            opacity 0.8s;
+            opacity 0.8s,
+            filter 0.8s;
           transform-origin: center;
         }
-        .gator-home .project-window.slot-0 {
+        .gator-home .project-window[data-offset="0"] {
           z-index: 3;
           transform: translateX(-50%);
           opacity: 1;
         }
-        .gator-home .project-window.slot--1 {
-          z-index: 1;
+        .gator-home .project-window[data-offset="-1"] {
+          z-index: 2;
           transform: translateX(-122%) translateY(-85px) rotateY(20deg)
             rotate(-5deg) scale(0.78);
-          opacity: 0.65;
+          opacity: 1;
+          filter: brightness(0.62);
         }
-        .gator-home .project-window.slot-1 {
-          z-index: 1;
+        .gator-home .project-window[data-offset="1"] {
+          z-index: 2;
           transform: translateX(22%) translateY(-85px) rotateY(-20deg)
             rotate(5deg) scale(0.78);
-          opacity: 0.65;
+          opacity: 1;
+          filter: brightness(0.62);
+        }
+        .gator-home .project-window[data-offset="-2"] {
+          z-index: 1;
+          transform: translateX(-150%) translateY(-120px) rotateY(28deg)
+            rotate(-9deg) scale(0.62);
+          opacity: 1;
+          filter: brightness(0.32);
+        }
+        .gator-home .project-window[data-offset="2"] {
+          z-index: 1;
+          transform: translateX(50%) translateY(-120px) rotateY(-28deg)
+            rotate(9deg) scale(0.62);
+          opacity: 1;
+          filter: brightness(0.32);
+        }
+        /* A card jumping from one end of the stack to the other moves instantly. */
+        .gator-home .project-window[data-wrapping] {
+          transition: none;
         }
         .gator-home .window-bar {
           display: flex;
-          justify-content: space-between;
           align-items: center;
+          gap: 12px;
           padding: 12px 16px;
-          border-bottom: 1px solid #10181055;
-          color: #101810;
+          border-bottom: 1px solid
+            color-mix(in srgb, var(--ink) 33%, transparent);
           font-size: 10px;
         }
         .gator-home .slide-count {
           display: inline-flex;
+          flex: none;
           align-items: center;
           gap: 10px;
         }
@@ -2125,56 +2204,78 @@ export default function Home() {
         .gator-home .slide-pips i {
           width: 14px;
           height: 3px;
-          background: #10181033;
+          background: color-mix(in srgb, var(--ink) 20%, transparent);
         }
         .gator-home .slide-pips i.is-current {
-          background: #101810;
+          background: var(--ink);
         }
-        .gator-home .project-window img {
+        .gator-home .window-domain {
+          flex: 1;
+          min-width: 0;
+          overflow: hidden;
+          text-align: center;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          letter-spacing: 0.04em;
+          opacity: 0.8;
+        }
+        .gator-home .window-controls {
+          flex: none;
+          margin-left: auto;
+        }
+        /* Artwork sits on the card colour: posters keep side margins, site
+                   screenshots keep top and bottom margins, and nothing is cropped. */
+        .gator-home .window-art {
+          display: flex;
+          align-items: center;
+          justify-content: center;
           width: 100%;
-          height: clamp(250px, 30vw, 380px);
-          object-fit: contain;
+          height: var(--art-h);
           padding: 16px;
+          border: 0;
+          background: none;
+        }
+        .gator-home .window-art img {
+          width: auto;
+          height: auto;
+          max-width: 100%;
+          max-height: 100%;
           user-select: none;
+        }
+        .gator-home .project-window--site .window-art img {
+          border-radius: 4px;
+          box-shadow:
+            0 14px 30px #0005,
+            0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+        }
+        .gator-home .project-pick {
+          cursor: pointer;
         }
         @media (max-width: 760px) {
           .gator-home .window-stack {
-            height: 450px;
-            margin: 32px auto 6px;
+            /* Shorter cards on phones so wide site screenshots fill them. */
+            --art-h: 190px;
+            --card-top: 85px;
+            height: calc(var(--card-top) + var(--art-h) + 40px);
+            margin: 24px auto 6px;
           }
           .gator-home .project-window {
             width: 82%;
-            top: 75px;
           }
-          .gator-home .project-window img {
-            height: 310px;
-            padding: 12px;
+          .gator-home .window-art {
+            padding: 10px;
           }
           .gator-home .window-bar {
-            font-size: 8px;
+            gap: 8px;
             height: 34px;
             padding: 0 10px;
+            font-size: 8px;
           }
         }
         @media (prefers-reduced-motion: reduce) {
           .gator-home .project-window {
             transition: none;
           }
-        }
-        .gator-home .window-stack {
-          cursor: grab;
-          user-select: none;
-        }
-        .gator-home .window-stack:active {
-          cursor: grabbing;
-        }
-        .gator-home .project-pick {
-          display: block;
-          width: 100%;
-          padding: 0;
-          border: 0;
-          background: none;
-          cursor: pointer;
         }
         .gator-home .selected.section-pad {
           padding-bottom: 44px;

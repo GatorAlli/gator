@@ -163,12 +163,15 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 │   ├── globe.svg                            # Starter globe icon
 │   ├── logo.png                             # Additional logo image
 │   ├── next.svg                             # Next.js starter logo
-│   ├── project-bilai.jpg                    # Bilai project cover
+│   ├── project-bilai.jpg                    # Bilai project cover on the work page
 │   ├── project-clean.jpg                    # Clean project cover
 │   ├── project-giftour.jpg                  # Giftour project cover
 │   ├── projects/                            # Project images
+│   │   ├── ariq-arko.webp                   # Ariq Arko website screenshot for the home carousel
 │   │   ├── bilai.png                        # Bilai project image
+│   │   ├── bilai.webp                       # Bilai website screenshot for the home carousel
 │   │   ├── clean.png                        # Clean project image
+│   │   ├── felix.webp                       # Felix Controls website screenshot for the home carousel
 │   │   └── giftour.png                      # Giftour project image
 │   ├── revolution-909.mp3                   # Work page audio track
 │   ├── rotating-cd.mp4                      # Work page CD animation
