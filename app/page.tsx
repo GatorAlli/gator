@@ -311,7 +311,6 @@ function RotatingG() {
       <div className="sculpture-fallback" aria-hidden="true">
         <img src="/sculpture-poster.webp" width="850" height="700" alt="" />
       </div>
-      <span className="object-hint mono">DRAG TO EXPLORE</span>
     </div>
   );
 }
@@ -454,7 +453,21 @@ function RotatingProjects() {
               style={{ background: item.color }}
             >
               <div className="window-bar mono">
-                <span>0{index + 1} / 03</span>
+                <span
+                  className="slide-count"
+                  role="img"
+                  aria-label={`Project ${index + 1} of ${projects.length}`}
+                >
+                  <b>{String(index + 1).padStart(2, "0")}</b>
+                  <span className="slide-pips" aria-hidden="true">
+                    {projects.map((pip, pipIndex) => (
+                      <i
+                        key={pip.title}
+                        className={pipIndex === index ? "is-current" : ""}
+                      />
+                    ))}
+                  </span>
+                </span>
                 <span aria-hidden="true">− □ ×</span>
               </div>
               {slot === 0 ? (
@@ -591,6 +604,113 @@ function WordReveal() {
   );
 }
 
+/* Contact: tiny black specks falling at random, drifting on a shared wind */
+type Speck = {
+  x: number;
+  y: number;
+  r: number;
+  vy: number;
+  amp: number;
+  freq: number;
+  phase: number;
+  alpha: number;
+  twinkle: number;
+};
+function FallingDots() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const host = canvas?.parentElement;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !host || !ctx) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    let w = 0;
+    let h = 0;
+    let specks: Speck[] = [];
+    let raf = 0;
+    let last = 0;
+    let t = 0;
+    const rand = (min: number, max: number) =>
+      min + Math.random() * (max - min);
+    const spawn = (scatter: boolean): Speck => {
+      const depth = Math.random();
+      const r = 0.35 + Math.pow(depth, 3) * 1.9;
+      return {
+        x: rand(0, w),
+        y: scatter ? rand(0, h) : -r - rand(0, 80),
+        r,
+        vy: (10 + Math.pow(Math.random(), 1.6) * 95) * (0.55 + r * 0.35),
+        amp: rand(1, 20),
+        freq: rand(0.25, 1.7),
+        phase: rand(0, Math.PI * 2),
+        alpha: rand(0.25, 0.9),
+        twinkle: rand(0.4, 2.4),
+      };
+    };
+    const fit = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = host.clientWidth;
+      h = host.clientHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(170, Math.round((w * h) / 4200));
+      specks = Array.from({ length: count }, () => spawn(true));
+      draw();
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const wind = Math.sin(t * 0.21) * 9 + Math.sin(t * 0.57 + 1.3) * 5;
+      for (const d of specks) {
+        const x =
+          d.x + Math.sin(t * d.freq + d.phase) * d.amp + wind * (d.y / h);
+        const a = d.alpha * (0.78 + 0.22 * Math.sin(t * d.twinkle + d.phase));
+        ctx.globalAlpha = a;
+        ctx.fillStyle = "#050805";
+        ctx.beginPath();
+        ctx.arc(x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      t += dt;
+      specks.forEach((d, i) => {
+        d.y += d.vy * dt;
+        if (d.y - d.r > h) specks[i] = spawn(false);
+      });
+      draw();
+      raf = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      if (raf || still.matches) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const resize = new ResizeObserver(fit);
+    resize.observe(host);
+    const seen = new IntersectionObserver(
+      ([entry]) => (entry.isIntersecting ? run() : stop()),
+      { rootMargin: "200px" },
+    );
+    seen.observe(host);
+    const motion = () => (still.matches ? (stop(), draw()) : run());
+    still.addEventListener("change", motion);
+    return () => {
+      stop();
+      resize.disconnect();
+      seen.disconnect();
+      still.removeEventListener("change", motion);
+    };
+  }, []);
+  return <canvas ref={ref} className="falling-dots" aria-hidden="true" />;
+}
+
 /* Homepage */
 export default function Home() {
   const [menu, setMenu] = useState(false);
@@ -695,9 +815,10 @@ export default function Home() {
           id="selected"
           aria-labelledby="work-title"
         >
-          <div className="section-line mono">
-            <h2 id="work-title">SELECTED WORK</h2>
-            <span>2026 / 01—03</span>
+          <div className="section-head">
+            <h2 className="section-title" id="work-title">
+              Selected work
+            </h2>
           </div>
           <RotatingProjects />
         </section>
@@ -706,9 +827,10 @@ export default function Home() {
           id="about"
           aria-labelledby="about-title"
         >
-          <div className="section-line mono">
-            <h2 id="about-title">THE STUDIO</h2>
-            <span>BASED IN DHAKA</span>
+          <div className="section-head">
+            <h2 className="section-title" id="about-title">
+              The studio
+            </h2>
           </div>
           <div className="about-grid">
             <p className="about-lead" data-reveal="">
@@ -716,6 +838,76 @@ export default function Home() {
               <br />
               <em>Sharp focus.</em>
             </p>
+            <div className="recognition">
+              <Link
+                className="seal"
+                href="https://www.instagram.com/gator.gd/p/DdgzUE5j68j/"
+                aria-label="Excellence in Social Impact, AnimalHack 2026, for Bilai"
+              >
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <circle className="seal-fill" cx="100" cy="100" r="98" />
+                  <circle className="seal-edge" cx="100" cy="100" r="98" />
+                  <path
+                    id="ring-a"
+                    d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0"
+                    fill="none"
+                  />
+                  <g className="seal-ring">
+                    <text textLength="486" lengthAdjust="spacing">
+                      <textPath
+                        href="#ring-a"
+                        textLength="486"
+                        lengthAdjust="spacing"
+                      >
+                        EXCELLENCE IN SOCIAL IMPACT ✦ ANIMALHACK 2026 ✦
+                      </textPath>
+                    </text>
+                  </g>
+                  <text
+                    className="seal-name"
+                    x="100"
+                    y="108"
+                    textAnchor="middle"
+                  >
+                    BILAI.
+                  </text>
+                </svg>
+              </Link>
+              <Link
+                className="seal seal-reverse"
+                href="https://www.instagram.com/gator.gd/p/DdZJfl3j2Y1/"
+                aria-label="Top 15 finalist, AI Ideathon 2026, for Giftour"
+              >
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <circle className="seal-fill" cx="100" cy="100" r="98" />
+                  <circle className="seal-edge" cx="100" cy="100" r="98" />
+                  <path
+                    id="ring-b"
+                    d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0"
+                    fill="none"
+                  />
+                  <g className="seal-ring">
+                    <text textLength="486" lengthAdjust="spacing">
+                      <textPath
+                        href="#ring-b"
+                        textLength="486"
+                        lengthAdjust="spacing"
+                      >
+                        TOP 15 FINALIST ✦ AI IDEATHON 2026 ✦
+                      </textPath>
+                    </text>
+                  </g>
+                  <text
+                    className="seal-name"
+                    x="100"
+                    y="108"
+                    textAnchor="middle"
+                  >
+                    GIFTOUR
+                  </text>
+                </svg>
+              </Link>
+            </div>
             <div className="about-copy">
               <WordReveal />
               <p data-reveal="">
@@ -724,87 +916,75 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <div className="recognition">
-            <Link href="https://www.instagram.com/gator.gd/p/DdgzUE5j68j/">
-              <span className="mono">ANIMALHACK 2026 / BILAI.</span>
-              <strong>Excellence in Social Impact</strong>
-            </Link>
-            <Link href="https://www.instagram.com/gator.gd/p/DdZJfl3j2Y1/">
-              <span className="mono">AI IDEATHON 2026 / GIFTOUR</span>
-              <strong>Top 15 finalist</strong>
-            </Link>
-          </div>
         </section>
         <section
           className="contact section-pad"
           id="contact"
           aria-labelledby="contact-title"
         >
-          <div className="section-line mono">
-            <span>HAVE A PROJECT IN MIND?</span>
-            <span>LET’S TALK</span>
-          </div>
+          <FallingDots />
           <h2 id="contact-title" data-reveal="">
             Make your
             <br />
             next move.
           </h2>
-          <div className="contact-connect">
-            <p>Start a conversation</p>
-            <div className="contact-channels">
-              <Link
-                className="contact-channel"
-                href="mailto:hello@gator.studio"
-                aria-label="Email Gator at hello@gator.studio"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                  <path d="m3 6 9 7 9-7"></path>
-                </svg>
-                <span>
-                  Email<small>hello@gator.studio</small>
-                </span>
-              </Link>
-              <Link
-                className="contact-channel"
-                href="https://www.instagram.com/gator.gd/"
-                aria-label="Visit Gator on Instagram"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="5"></rect>
-                  <circle cx="12" cy="12" r="4"></circle>
-                  <circle
-                    cx="17.5"
-                    cy="6.5"
-                    r=".8"
-                    fill="currentColor"
-                    stroke="none"
-                  ></circle>
-                </svg>
-                <span>
-                  Instagram<small>@gator.gd</small>
-                </span>
-              </Link>
-            </div>
-          </div>
         </section>
       </main>
+      <footer className="site-footer">
+        <div className="footer-contact">
+          <div className="contact-channels">
+            <Link
+              className="contact-channel"
+              href="mailto:hello@gator.studio"
+              aria-label="Email Gator at hello@gator.studio"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <path d="m3 6 9 7 9-7"></path>
+              </svg>
+              <span>
+                Email<small>hello@gator.studio</small>
+              </span>
+            </Link>
+            <Link
+              className="contact-channel"
+              href="https://www.instagram.com/gator.gd/"
+              aria-label="Visit Gator on Instagram"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle
+                  cx="17.5"
+                  cy="6.5"
+                  r=".8"
+                  fill="currentColor"
+                  stroke="none"
+                ></circle>
+              </svg>
+              <span>
+                Instagram<small>@gator.gd</small>
+              </span>
+            </Link>
+          </div>
+        </div>
+      </footer>
       {/* arrow */}
       <BackToTop />
       <style jsx global>{`
@@ -874,7 +1054,7 @@ export default function Home() {
         }
         .gator-home .mono {
           font: 400 12px/1.6 var(--font-mono);
-          letter-spacing: 0.035em;
+          letter-spacing: 0.06em;
         }
         .gator-home em {
           font-family: var(--serif);
@@ -958,8 +1138,7 @@ export default function Home() {
           font-size: 24px;
         }
         .gator-home .hero {
-          min-height: calc(100svh - 88px);
-          padding: 28px var(--gutter) 30px;
+          padding: 24px var(--gutter) 28px;
           display: flex;
           flex-direction: column;
           overflow: clip;
@@ -976,14 +1155,15 @@ export default function Home() {
           grid-template-columns: 1.06fr 1fr;
           align-items: center;
           flex: 1;
-          min-height: 530px;
+          min-height: 400px;
           max-width: 1600px;
           width: 100%;
-          margin: auto;
+          margin: 8px auto 0;
         }
         .gator-home .hero h1 {
           font: 400 clamp(36px, 4.3vw, 72px)/1 var(--font-display);
-          letter-spacing: -0.07em;
+          letter-spacing: -0.045em;
+          text-wrap: balance;
           z-index: 2;
           pointer-events: none;
         }
@@ -1001,7 +1181,7 @@ export default function Home() {
           position: relative;
           min-width: 0;
           height: 100%;
-          min-height: 500px;
+          min-height: 400px;
           isolation: isolate;
         }
         .gator-home .sculpture-stage canvas {
@@ -1034,26 +1214,12 @@ export default function Home() {
         .gator-home .sculpture-stage.is-rendered .sculpture-fallback {
           visibility: hidden;
         }
-        .gator-home .object-hint {
-          position: absolute;
-          bottom: 4%;
-          left: 50%;
-          translate: -50% 0;
-          color: var(--muted);
-          font-size: 10px;
-          visibility: hidden;
-          white-space: nowrap;
-        }
-        .gator-home .is-rendered .object-hint {
-          visibility: visible;
-        }
         .gator-home .hero-bottom {
           position: relative;
           display: flex;
           align-items: center;
           gap: 40px;
           padding-top: 26px;
-          border-top: 1px solid var(--line);
         }
         .gator-home .hero-bottom .primary-link {
           margin-left: auto;
@@ -1094,34 +1260,40 @@ export default function Home() {
         .gator-home .section-pad {
           padding: 36px var(--gutter) 90px;
         }
-        .gator-home .section-line {
+        .gator-home .section-head {
           display: flex;
-          justify-content: space-between;
-          gap: 16px;
-          padding-bottom: 24px;
-          border-bottom: 1px solid var(--line);
-          color: var(--muted);
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          margin-bottom: 36px;
         }
-        .gator-home .section-line h2 {
-          font: inherit;
+        .gator-home .section-title {
+          position: relative;
+          color: var(--text);
+          font: 400 clamp(40px, 5.8vw, 92px) / 0.95 var(--font-display);
+          letter-spacing: -0.04em;
+          text-transform: uppercase;
         }
         .gator-home .selected {
           background: #080d08;
-          border-top: 1px solid var(--line);
           overflow: clip;
         }
         .gator-home .about {
+          background: #0e150d;
           padding-top: 44px;
         }
         .gator-home .about-grid {
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 8vw;
-          padding: 90px 0;
+          grid-template-columns: auto auto minmax(0, 610px);
+          justify-content: space-between;
+          align-items: center;
+          gap: clamp(24px, 4vw, 64px);
+          padding: 0;
         }
         .gator-home .about-lead {
           font: 400 clamp(38px, 5.5vw, 86px)/1.02 var(--font-display);
-          letter-spacing: -0.055em;
+          letter-spacing: -0.04em;
+          text-wrap: balance;
         }
         .gator-home .about-lead em {
           font-size: 1.2em;
@@ -1132,13 +1304,14 @@ export default function Home() {
         }
         .gator-home .about-copy p {
           font-size: clamp(20px, 2.3vw, 32px);
-          line-height: 1.45;
-          letter-spacing: -0.025em;
+          line-height: 1.4;
+          letter-spacing: -0.02em;
+          text-wrap: pretty;
         }
         .gator-home .about-copy p + p {
           margin-top: 28px;
           font-size: 16px;
-          line-height: 1.75;
+          line-height: 1.65;
           color: var(--muted);
           letter-spacing: 0;
         }
@@ -1150,42 +1323,91 @@ export default function Home() {
           color: #7e8e77;
         }
         .gator-home .recognition {
-          border-top: 1px solid var(--line);
-        }
-        .gator-home .recognition a {
-          display: grid;
-          grid-template-columns: 1fr 1.4fr auto;
+          display: flex;
+          flex-direction: column;
           align-items: center;
-          gap: 24px;
-          padding: 25px 0;
-          border-bottom: 1px solid var(--line);
+          gap: clamp(12px, 1.4vw, 20px);
         }
-        .gator-home .recognition .mono {
-          color: var(--muted);
+        .gator-home .seal {
+          display: block;
+          width: clamp(120px, 11vw, 160px);
+          aspect-ratio: 1;
+          color: var(--text);
         }
-        .gator-home .recognition strong {
-          font-size: 18px;
-          font-weight: 500;
+        .gator-home .seal svg {
+          display: block;
+          width: 100%;
+          height: 100%;
+          overflow: visible;
         }
-        .gator-home .recognition a > span:last-child {
-          font-size: 26px;
-          color: var(--primary);
+        .gator-home .seal-fill {
+          fill: var(--primary);
+          transform-origin: 100px 100px;
+          transform: scale(0);
+          transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+        .gator-home .seal-edge {
+          fill: none;
+          stroke: var(--line);
+          stroke-width: 1;
+          transition: stroke 0.3s;
+        }
+        .gator-home .seal-ring {
+          transform-origin: 100px 100px;
+          animation: seal-spin 32s linear infinite;
+        }
+        .gator-home .seal-reverse .seal-ring {
+          animation-direction: reverse;
+        }
+        .gator-home .seal-ring text {
+          fill: var(--muted);
+          font: 500 12.5px var(--font-mono);
+          transition: fill 0.3s;
+        }
+        .gator-home .seal-name {
+          fill: var(--text);
+          font: 400 22px var(--font-display);
+          letter-spacing: -0.02em;
+          transition: fill 0.3s;
+        }
+        .gator-home .seal:hover .seal-fill,
+        .gator-home .seal:focus-visible .seal-fill {
+          transform: scale(1);
+        }
+        .gator-home .seal:hover .seal-ring text,
+        .gator-home .seal:hover .seal-name,
+        .gator-home .seal:focus-visible .seal-ring text,
+        .gator-home .seal:focus-visible .seal-name {
+          fill: var(--bg);
+        }
+        @keyframes seal-spin {
+          to {
+            transform: rotate(360deg);
+          }
         }
         .gator-home .contact {
           background: var(--primary);
           color: var(--bg);
-          padding-top: 32px;
-          padding-bottom: 65px;
+          padding-top: 96px;
+          padding-bottom: 96px;
+          position: relative;
+          overflow: hidden;
         }
-        .gator-home .contact .section-line {
-          border-color: #05080555;
-          color: var(--bg);
+        .gator-home .falling-dots {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
         }
         .gator-home .contact h2 {
+          position: relative;
           font: 400 clamp(56px, 9vw, 150px)/0.94 var(--font-display);
           text-transform: uppercase;
-          letter-spacing: -0.045em;
-          margin: 76px 0;
+          letter-spacing: -0.035em;
+          text-wrap: balance;
+          margin: 0 0 64px;
+          text-align: center;
         }
         .gator-home .contact-link {
           display: flex;
@@ -1245,7 +1467,7 @@ export default function Home() {
         }
         @media (min-width: 1800px) {
           .gator-home .hero-composition {
-            min-height: 620px;
+            min-height: 480px;
           }
           .gator-home .window-stack {
             height: 660px;
@@ -1256,13 +1478,13 @@ export default function Home() {
         }
         @media (max-width: 1000px) {
           .gator-home .hero-composition {
-            min-height: 460px;
+            min-height: 360px;
           }
           .gator-home .hero h1 {
             font-size: 4.4vw;
           }
           .gator-home .sculpture-stage {
-            min-height: 440px;
+            min-height: 340px;
           }
           .gator-home .hero-bottom {
             gap: 22px;
@@ -1279,9 +1501,6 @@ export default function Home() {
           }
           .gator-home .about-grid {
             gap: 5vw;
-          }
-          .gator-home .recognition a {
-            grid-template-columns: 1fr 1.2fr auto;
           }
         }
         @media (max-width: 760px) {
@@ -1313,15 +1532,14 @@ export default function Home() {
           }
           .gator-home .hero {
             padding-top: 22px;
-            min-height: calc(100svh - 70px);
           }
           .gator-home .hero-top {
-            font-size: 9px;
+            font-size: 11px;
           }
           .gator-home .hero-composition {
             grid-template-columns: 1fr;
             min-height: 0;
-            padding-top: 34px;
+            padding-top: 20px;
           }
           .gator-home .hero h1 {
             font-size: clamp(30px, 7.6vw, 56px);
@@ -1381,28 +1599,21 @@ export default function Home() {
           .gator-home .about-grid {
             grid-template-columns: 1fr;
             gap: 35px;
-            padding: 55px 0;
+            padding: 55px 0 0;
+          }
+          .gator-home .recognition {
+            flex-direction: row;
+            justify-content: center;
+            gap: 20px;
+          }
+          .gator-home .seal {
+            width: min(40vw, 170px);
           }
           .gator-home .about-lead {
             font-size: 52px;
           }
           .gator-home .about-copy p {
             font-size: 25px;
-          }
-          .gator-home .recognition a {
-            grid-template-columns: 1fr auto;
-            gap: 8px;
-          }
-          .gator-home .recognition .mono {
-            grid-column: 1;
-          }
-          .gator-home .recognition strong {
-            grid-column: 1;
-            font-size: 17px;
-          }
-          .gator-home .recognition a > span:last-child {
-            grid-column: 2;
-            grid-row: 1/3;
           }
           .gator-home .contact h2 {
             margin: 56px 0;
@@ -1426,7 +1637,7 @@ export default function Home() {
         }
         @media (max-width: 380px) {
           .gator-home .hero-top {
-            font-size: 8px;
+            font-size: 10px;
           }
           .gator-home .sculpture-stage {
             height: 285px;
@@ -1446,9 +1657,6 @@ export default function Home() {
           }
           .gator-home .window-stack {
             height: 410px;
-          }
-          .gator-home .section-line {
-            font-size: 9px;
           }
         }
         .gator-home.motion-paused *,
@@ -1519,18 +1727,20 @@ export default function Home() {
         }
         .gator-home .project-copy > .mono {
           color: var(--muted);
-          font-size: 11px;
+          font-size: 12px;
         }
         .gator-home .project-copy h3 {
           font: 400 clamp(48px, 5.5vw, 90px)/1 var(--font-display);
-          letter-spacing: -0.055em;
+          letter-spacing: -0.04em;
+          text-wrap: balance;
           margin-bottom: 26px;
         }
         .gator-home .project-copy p {
           font-size: clamp(17px, 1.8vw, 26px);
           line-height: 1.4;
           max-width: 370px;
-          letter-spacing: -0.025em;
+          letter-spacing: -0.02em;
+          text-wrap: pretty;
           color: #c5d0bd;
         }
         .gator-home .project-open {
@@ -1717,40 +1927,16 @@ export default function Home() {
           }
         }
         /* Original artwork, animated only while its link is hovered or focused. */
-        .gator-home .header-logo img {
-          transform-origin: 50% 55%;
-          transition:
-            transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
-            filter 0.3s;
-        }
-        .gator-home .header-logo:hover img,
-        .gator-home .header-logo:focus-visible img,
-        .gator-home .work-page .header-logo:hover img,
-        .gator-home .work-page .header-logo:focus-visible img {
-          transform: translateY(-2px) rotate(-3deg) scale(1.055);
-          filter: drop-shadow(0 0 10px #74da4655);
-        }
-        .gator-home .header-logo:active img,
-        .gator-home .work-page .header-logo:active img {
-          transform: scale(0.97);
-        }
-        .gator-home .contact-connect {
-          border-bottom: 2px solid currentColor;
-          padding-bottom: 26px;
-          display: flex;
-          align-items: center;
-          gap: 40px;
-        }
-        .gator-home .contact-connect > p {
-          font-size: clamp(22px, 2.6vw, 38px);
-          font-weight: 600;
-          letter-spacing: -0.025em;
-          margin-right: auto;
+        .gator-home .site-footer {
+          background: var(--bg);
+          color: var(--text);
+          padding: 56px var(--gutter);
         }
         .gator-home .contact-channels {
           display: flex;
           align-items: center;
-          gap: 32px;
+          justify-content: center;
+          gap: 56px;
         }
         .gator-home .contact-channel {
           display: flex;
@@ -1770,8 +1956,9 @@ export default function Home() {
         }
         .gator-home .contact-channel small {
           display: block;
+          color: var(--muted);
           margin-top: 5px;
-          font: 400 11px/1.5 var(--font-mono);
+          font: 400 12px/1.5 var(--font-mono);
         }
         .gator-home .contact-channel .channel-arrow {
           font-size: 22px;
@@ -1786,32 +1973,25 @@ export default function Home() {
           text-underline-offset: 4px;
         }
         @media (max-width: 1050px) {
-          .gator-home .contact-connect {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 20px;
-          }
           .gator-home .contact-channels {
-            width: 100%;
-            justify-content: space-between;
-            gap: 24px;
-          }
-          .gator-home .contact-channel {
-            flex: 1;
+            gap: 40px;
           }
         }
         @media (max-width: 520px) {
+          .gator-home .contact {
+            padding-top: 64px;
+            padding-bottom: 64px;
+          }
+          .gator-home .contact h2 {
+            margin-bottom: 40px;
+          }
           .gator-home .contact-channels {
-            align-items: stretch;
             flex-direction: column;
             gap: 8px;
           }
-          .gator-home .contact-channel {
-            border-top: 1px solid #05080545;
-            padding: 15px 0;
-          }
-          .gator-home .contact-channel .channel-arrow {
-            margin-left: auto;
+          .gator-home .site-footer {
+            padding-top: 40px;
+            padding-bottom: 40px;
           }
           .gator-home .contact-channel > svg {
             width: 24px;
@@ -1821,24 +2001,61 @@ export default function Home() {
         @media (prefers-reduced-motion: reduce) {
           .gator-home .header-logo img,
           .gator-home .contact-channel,
-          .gator-home .contact-channel .channel-arrow {
+          .gator-home .contact-channel .channel-arrow,
+          .gator-home .seal-fill {
             transition: none;
+          }
+          .gator-home .seal-ring {
+            animation: none;
           }
           .gator-home .header-logo:hover img,
           .gator-home .header-logo:focus-visible img,
           .gator-home .work-page .header-logo:hover img,
           .gator-home .work-page .header-logo:focus-visible img {
+            animation: none;
             transform: none;
             filter: drop-shadow(0 0 7px #74da4644);
           }
         }
         .gator-home.motion-paused .header-logo img {
+          animation: none;
           transition: none;
           transform: none;
         }
         .gator-home .site-header {
           background: #000;
           backdrop-filter: none;
+        }
+        /* Original artwork, animated only while its link is hovered or focused. */
+        .gator-home .header-logo img {
+          transform-origin: 50% 55%;
+          transition:
+            transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+            filter 0.3s;
+        }
+        .gator-home .header-logo:hover img,
+        .gator-home .header-logo:focus-visible img,
+        .gator-home .work-page .header-logo:hover img,
+        .gator-home .work-page .header-logo:focus-visible img {
+          animation: logo-boil 0.5s steps(1, end) infinite;
+          filter: drop-shadow(0 0 10px #74da4655);
+        }
+        .gator-home .header-logo:active img,
+        .gator-home .work-page .header-logo:active img {
+          animation: none;
+          transform: scale(0.94);
+        }
+        /* Hand-drawn "boil": the logo redraws itself in tiny jittering frames. */
+        @keyframes logo-boil {
+          0% {
+            transform: rotate(-1.2deg) scale(1.04);
+          }
+          33% {
+            transform: rotate(1deg) scale(1.055);
+          }
+          66% {
+            transform: rotate(-0.5deg) scale(1.035);
+          }
         }
         /* Rotating projects */
         .gator-home .window-stack {
@@ -1889,6 +2106,29 @@ export default function Home() {
           border-bottom: 1px solid #10181055;
           color: #101810;
           font-size: 10px;
+        }
+        .gator-home .slide-count {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .gator-home .slide-count b {
+          font-size: 1.6em;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+          line-height: 1;
+        }
+        .gator-home .slide-pips {
+          display: inline-flex;
+          gap: 4px;
+        }
+        .gator-home .slide-pips i {
+          width: 14px;
+          height: 3px;
+          background: #10181033;
+        }
+        .gator-home .slide-pips i.is-current {
+          background: #101810;
         }
         .gator-home .project-window img {
           width: 100%;

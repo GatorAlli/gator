@@ -14,14 +14,17 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 
 ## Skills
 
-| Name                  | Source                                                                          | When to use                                                                       |
-| --------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `frontend-design`     | [vercel-labs/agent-eval](https://github.com/vercel-labs/agent-eval)             | Design or implement pages and UI components.                                      |
-| `tailwind-v4`         | [mastra-ai/mastra](https://github.com/mastra-ai/mastra)                         | Write, review, or refactor Tailwind v4 classes and CSS-first theme configuration. |
-| `tailwind-4-docs`     | [lombiq/tailwind-agent-skills](https://github.com/lombiq/tailwind-agent-skills) | Look up Tailwind v4 utilities, variants, configuration, and migration details.    |
-| `conventional-commit` | [github/awesome-copilot](https://github.com/github/awesome-copilot)             | Draft or validate Conventional Commit messages.                                   |
-| `create-readme`       | [github/awesome-copilot](https://github.com/github/awesome-copilot)             | Create or revise the project README.                                              |
-| `postgres-drizzle`    | [ccheney/robust-skills](https://github.com/ccheney/robust-skills)               | Write or review PostgreSQL schemas, queries, migrations, or Drizzle ORM code.     |
+| Name                  | Source                                                                                  | When to use                                                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend-design`     | [vercel-labs/agent-eval](https://github.com/vercel-labs/agent-eval)                     | Design or implement pages and UI components.                                                                                                         |
+| `tailwind-v4`         | [mastra-ai/mastra](https://github.com/mastra-ai/mastra)                                 | Write, review, or refactor Tailwind v4 classes and CSS-first theme configuration.                                                                    |
+| `tailwind-4-docs`     | [lombiq/tailwind-agent-skills](https://github.com/lombiq/tailwind-agent-skills)         | Look up Tailwind v4 utilities, variants, configuration, and migration details.                                                                       |
+| `conventional-commit` | [github/awesome-copilot](https://github.com/github/awesome-copilot)                     | Draft or validate Conventional Commit messages.                                                                                                      |
+| `create-readme`       | [github/awesome-copilot](https://github.com/github/awesome-copilot)                     | Create or revise the project README.                                                                                                                 |
+| `postgres-drizzle`    | [ccheney/robust-skills](https://github.com/ccheney/robust-skills)                       | Write or review PostgreSQL schemas, queries, migrations, or Drizzle ORM code.                                                                        |
+| `modern-web-guidance` | [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | Before any HTML, CSS, or client-side JS work: look up current web platform best practices. Runs `npx -y modern-web-guidance@latest` (needs network). |
+| `seo-audit`           | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills)       | Audit or diagnose SEO: technical SEO, indexing, metadata, Core Web Vitals.                                                                           |
+| `programmatic-seo`    | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills)       | Plan SEO pages generated at scale from templates and data.                                                                                           |
 
 ## Commands
 
@@ -48,6 +51,26 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 │       ├── frontend-design/                 # Interface design skill
 │       │   ├── LICENSE.txt                  # Skill license terms
 │       │   └── SKILL.md                     # Frontend design and implementation guidance
+│       ├── modern-web-guidance/             # Modern web platform guidance skill
+│       │   ├── guides/                      # Best-practice guides (214 markdown files) grouped by topic
+│       │   │   ├── accessibility/           # Accessibility guides (4)
+│       │   │   ├── built-in-ai/             # Browser built-in AI API guides (5)
+│       │   │   ├── css/                     # CSS guides (18)
+│       │   │   ├── forms/                   # Form and input guides (19)
+│       │   │   ├── html/                    # HTML guides (8)
+│       │   │   ├── js/                      # JavaScript guides (6)
+│       │   │   ├── performance/             # Performance and Core Web Vitals guides (29)
+│       │   │   ├── privacy/                 # Privacy guides (1)
+│       │   │   ├── pwa/                     # Progressive web app guides (2)
+│       │   │   ├── security/                # Web security guides (17)
+│       │   │   ├── ui-atoms/                # Small UI element guides (13)
+│       │   │   ├── ui-behaviors/            # UI behavior and interaction guides (40)
+│       │   │   ├── ui-components/           # UI component guides (23)
+│       │   │   ├── user-experience/         # User experience guides (3)
+│       │   │   ├── visual-design/           # Visual design guides (22)
+│       │   │   ├── wasm/                    # WebAssembly guides (1)
+│       │   │   └── webmcp/                  # WebMCP guides (3)
+│       │   └── SKILL.md                     # Search and retrieve workflow via the modern-web-guidance CLI
 │       ├── postgres-drizzle/                # PostgreSQL and Drizzle skill
 │       │   ├── references/                  # Database implementation guides
 │       │   │   ├── CHEATSHEET.md            # Quick Drizzle reference
@@ -58,6 +81,25 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 │       │   │   ├── RELATIONS.md             # Relationship modeling and queries
 │       │   │   └── SCHEMA.md                # Table and schema definitions
 │       │   └── SKILL.md                     # PostgreSQL and Drizzle entry point
+│       ├── programmatic-seo/                # Programmatic SEO skill
+│       │   ├── evals/                       # Skill evaluation data
+│       │   │   └── evals.json               # Evaluation prompts for the skill
+│       │   ├── references/                  # Programmatic SEO reference notes
+│       │   │   ├── implementation-platforms.md  # Platform-specific implementation notes
+│       │   │   └── playbooks.md             # Page-type playbooks
+│       │   └── SKILL.md                     # Programmatic SEO workflow
+│       ├── seo-audit/                       # SEO audit skill
+│       │   ├── evals/                       # Skill evaluation data
+│       │   │   └── evals.json               # Evaluation prompts for the skill
+│       │   ├── references/                  # SEO audit reference notes
+│       │   │   ├── ai-writing-detection.md  # Spotting AI-generated writing
+│       │   │   ├── international-seo.md     # Hreflang and international SEO
+│       │   │   ├── local-seo-pages-and-measurement.md  # Local landing pages and measurement
+│       │   │   ├── local-seo-profile-and-citations.md  # Business profile and citation cleanup
+│       │   │   ├── local-seo.md             # Local SEO overview
+│       │   │   ├── rankings-push.md         # Improving pages close to ranking
+│       │   │   └── title-tags.md            # Title tag guidance
+│       │   └── SKILL.md                     # SEO audit workflow
 │       ├── tailwind-4-docs/                 # Tailwind CSS v4 documentation skill
 │       │   ├── references/                  # Documentation source and usage notes
 │       │   │   ├── docs-source.txt          # Upstream documentation source
@@ -76,7 +118,10 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 │       ├── conventional-commit              # Commit message skill symlink
 │       ├── create-readme                    # README authoring skill symlink
 │       ├── frontend-design                  # Frontend design skill symlink
+│       ├── modern-web-guidance              # Modern web guidance skill symlink
 │       ├── postgres-drizzle                 # PostgreSQL and Drizzle skill symlink
+│       ├── programmatic-seo                 # Programmatic SEO skill symlink
+│       ├── seo-audit                        # SEO audit skill symlink
 │       ├── tailwind-4-docs                  # Tailwind documentation skill symlink
 │       └── tailwind-v4                      # Tailwind usage skill symlink
 ├── .gitattributes                           # Git attributes for repository files

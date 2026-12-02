@@ -413,11 +413,12 @@ function Gameboy({
                 vec4 color = texture2D(map, vUV);
                 float greenRatio = color.g / max(max(color.r, color.b), .015);
                 float greenMask = smoothstep(1.08, 1.6, greenRatio);
-                vec3 finish = color.rgb * (1. + greenMask * .28);
-                gl_FragColor = vec4(
-                  finish * vLight * (1. - press * .22),
-                  1.
-                );
+                vec3 finish =
+                  color.rgb * (1. + greenMask * .6) +
+                  greenMask * vec3(.006, .022, .005);
+                vec3 lit = finish * vLight * (1. - press * .22);
+                /* Partial gamma lift brightens midtones without washing out the green. */
+                gl_FragColor = vec4(pow(lit, vec3(.8)), 1.);
               }
             `,
           });
@@ -874,7 +875,7 @@ function Music() {
       <div className="text-right text-[9px]">
         <p className="gator-track-name">REVOLUTION 909</p>
         <p className="gator-track-artist mt-1 text-[#adb8a4]">DAFT PUNK</p>
-        <p role="status" className="mt-1 uppercase text-[#7ee34b]">
+        <p role="status" className="mt-1 text-[#7ee34b] uppercase">
           {status}
         </p>
       </div>
@@ -1283,7 +1284,7 @@ export default function Work() {
               ].map(([label, description]) => (
                 <div key={label} className="grid grid-cols-[78px_1fr] gap-3">
                   <dt
-                    className={`text-[10px] font-medium leading-[1.6] text-[#aee77e] ${mono.className}`}
+                    className={`text-[10px] leading-[1.6] font-medium text-[#aee77e] ${mono.className}`}
                   >
                     {label}
                   </dt>
