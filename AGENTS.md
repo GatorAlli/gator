@@ -135,6 +135,7 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 ├── README.md                                # Project overview and setup instructions
 ├── app/                                     # Next.js routes and application styles
 │   ├── components/                          # Components colocated with app routes
+│   │   ├── ContactForm.tsx                  # Multi-step contact brief sent via mailto
 │   │   └── NavBar.tsx                       # Client navigation component
 │   ├── favicon.ico                          # Browser tab icon
 │   ├── globals.css                          # Tailwind CSS entry point and global theme
@@ -163,15 +164,15 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 │   ├── globe.svg                            # Starter globe icon
 │   ├── logo.png                             # Additional logo image
 │   ├── next.svg                             # Next.js starter logo
-│   ├── project-bilai.jpg                    # Bilai project cover on the work page
+│   ├── project-bilai.jpg                    # Bilai poster cover (currently unused)
 │   ├── project-clean.jpg                    # Clean project cover
 │   ├── project-giftour.jpg                  # Giftour project cover
 │   ├── projects/                            # Project images
-│   │   ├── ariq-arko.webp                   # Ariq Arko website screenshot for the home carousel
+│   │   ├── ariq-arko.webp                   # Ariq Arko website screenshot for the home carousel and work Game Boy
 │   │   ├── bilai.png                        # Bilai project image
-│   │   ├── bilai.webp                       # Bilai website screenshot for the home carousel
+│   │   ├── bilai.webp                       # Bilai website screenshot for the home carousel and work Game Boy
 │   │   ├── clean.png                        # Clean project image
-│   │   ├── felix.webp                       # Felix Controls website screenshot for the home carousel
+│   │   ├── felix.webp                       # Felix Controls website screenshot for the home carousel and work Game Boy
 │   │   └── giftour.png                      # Giftour project image
 │   ├── revolution-909.mp3                   # Work page audio track
 │   ├── rotating-cd.mp4                      # Work page CD animation

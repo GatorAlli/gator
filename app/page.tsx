@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import ContactForm from "./components/ContactForm";
 import {
   Archivo_Black,
+  Caveat,
   IBM_Plex_Mono,
-  Instrument_Serif,
   Manrope,
 } from "next/font/google";
 import * as THREE from "three";
@@ -17,6 +18,11 @@ const archivo = Archivo_Black({
   weight: "400",
   variable: "--gator-archivo",
 });
+const cursive = Caveat({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--gator-cursive",
+});
 const mono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
@@ -26,12 +32,6 @@ const manrope = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--gator-manrope",
-});
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--gator-serif",
 });
 
 /* Rotating G: real GLB model, touch dragging and its own canvas */
@@ -805,7 +805,6 @@ function FallingDots() {
 export default function Home() {
   const [menu, setMenu] = useState(false);
   useEffect(() => {
-    const root = document.querySelector(".gator-home");
     const close = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenu(false);
     };
@@ -815,29 +814,14 @@ export default function Home() {
     };
     window.addEventListener("keydown", close);
     compact.addEventListener("change", change);
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.1 },
-    );
-    root
-      ?.querySelectorAll("[data-reveal]")
-      .forEach((node) => observer.observe(node));
-    root?.classList.add("motion-ready");
     return () => {
-      observer.disconnect();
       window.removeEventListener("keydown", close);
       compact.removeEventListener("change", change);
     };
   }, []);
   return (
     <div
-      className={`gator-home ${archivo.variable} ${mono.variable} ${manrope.variable} ${serif.variable}`}
+      className={`gator-home ${archivo.variable} ${cursive.variable} ${mono.variable} ${manrope.variable}`}
     >
       {/* Navbar */}
       <header className="site-header">
@@ -881,15 +865,13 @@ export default function Home() {
       <main id="main">
         <section className="hero" id="top" aria-labelledby="hero-title">
           <div className="hero-top mono">
-            <span>INDEPENDENT WEB STUDIO</span>
-            <span>DHAKA, BANGLADESH</span>
+            <span className="hero-label">Independent web studio</span>
+            <span className="hero-place">Dhaka, Bangladesh</span>
           </div>
           <div className="hero-composition">
             <h1 id="hero-title">
               <span>Websites that don’t suck.</span>
-              <span>
-                <em>Designed with character.</em>
-              </span>
+              <span className="hero-cursive">Designed with character.</span>
               <span>Built around people.</span>
             </h1>
             <RotatingG />
@@ -923,10 +905,10 @@ export default function Home() {
             </h2>
           </div>
           <div className="about-grid">
-            <p className="about-lead" data-reveal="">
+            <p className="about-lead">
               Small team.
               <br />
-              <em>Sharp focus.</em>
+              Sharp focus.
             </p>
             <div className="recognition">
               <Link
@@ -1000,8 +982,8 @@ export default function Home() {
             </div>
             <div className="about-copy">
               <WordReveal />
-              <p data-reveal="">
-                We care about the whole experience—from the first impression to
+              <p>
+                We care about the whole experience, from the first impression to
                 the detail that makes someone’s day easier.
               </p>
             </div>
@@ -1013,11 +995,11 @@ export default function Home() {
           aria-labelledby="contact-title"
         >
           <FallingDots />
-          <h2 id="contact-title" data-reveal="">
-            Make your
-            <br />
-            next move.
+          <h2 id="contact-title">
+            <span>Make your</span>
+            <span>next move.</span>
           </h2>
+          <ContactForm />
         </section>
       </main>
       <footer className="site-footer">
@@ -1087,7 +1069,6 @@ export default function Home() {
           --font-display: var(--gator-archivo), Arial, sans-serif;
           --font-sans: var(--gator-manrope), Arial, sans-serif;
           --font-mono: var(--gator-mono), monospace;
-          --serif: var(--gator-serif), Georgia, serif;
           --gutter: clamp(20px, 4vw, 76px);
         }
         @supports (color: oklch(75% 0.25 139)) {
@@ -1146,10 +1127,6 @@ export default function Home() {
           font: 400 12px/1.6 var(--font-mono);
           letter-spacing: 0.06em;
         }
-        .gator-home em {
-          font-family: var(--serif);
-          font-weight: 400;
-        }
         .gator-home .skip-link {
           position: fixed;
           top: -90px;
@@ -1171,7 +1148,6 @@ export default function Home() {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          border-bottom: 1px solid var(--line);
           background: #050805f5;
           backdrop-filter: blur(14px);
         }
@@ -1236,8 +1212,19 @@ export default function Home() {
         .gator-home .hero-top {
           display: flex;
           justify-content: space-between;
+          align-items: center;
           gap: 20px;
+          padding-bottom: 16px;
+          font-size: 11px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
           color: var(--muted);
+        }
+        .gator-home .hero-label,
+        .gator-home .hero-place {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
         }
         .gator-home .hero-composition {
           position: relative;
@@ -1245,7 +1232,7 @@ export default function Home() {
           grid-template-columns: 1.06fr 1fr;
           align-items: center;
           flex: 1;
-          min-height: 400px;
+          min-height: 320px;
           max-width: 1600px;
           width: 100%;
           margin: 8px auto 0;
@@ -1256,22 +1243,24 @@ export default function Home() {
           text-wrap: balance;
           z-index: 2;
           pointer-events: none;
+          align-self: end;
+        }
+        .gator-home .hero h1 > .hero-cursive {
+          font-family: var(--gator-cursive), cursive;
+          font-weight: 600;
+          font-size: 1.25em;
+          letter-spacing: 0;
+          line-height: 0.9;
         }
         .gator-home .hero h1 > span {
           display: block;
           padding-bottom: 0.065em;
         }
-        .gator-home .hero h1 em {
-          font-size: 1.15em;
-          line-height: 0.9;
-          letter-spacing: -0.05em;
-          color: var(--primary);
-        }
         .gator-home .sculpture-stage {
           position: relative;
           min-width: 0;
           height: 100%;
-          min-height: 400px;
+          min-height: 320px;
           isolation: isolate;
         }
         .gator-home .sculpture-stage canvas {
@@ -1309,29 +1298,82 @@ export default function Home() {
           display: flex;
           align-items: center;
           gap: 40px;
-          padding-top: 26px;
+          margin-top: 8px;
+          padding-top: 12px;
         }
         .gator-home .hero-bottom .primary-link {
           margin-left: auto;
         }
+        /* Orbiting border: a conic gradient spins around the 1px border box. */
+        @property --border-angle {
+          syntax: "<angle>";
+          inherits: false;
+          initial-value: 0deg;
+        }
+        @keyframes orbit-border {
+          to {
+            --border-angle: 360deg;
+          }
+        }
         .gator-home .primary-link {
+          --border-angle: 0deg;
+          --fill: var(--primary);
+          --orbit: conic-gradient(
+            from var(--border-angle),
+            #1d5a00 0deg,
+            #3bbc00 100deg,
+            #cdfba9 142deg,
+            #f4ffe8 166deg,
+            #8cf04f 185deg,
+            #2a8200 230deg,
+            #1d5a00 360deg
+          );
+          position: relative;
+          isolation: isolate;
           display: inline-flex;
           align-items: center;
           justify-content: space-between;
-          gap: 44px;
-          background: var(--primary);
+          gap: 36px;
+          border: 1px solid transparent;
+          background:
+            linear-gradient(var(--fill), var(--fill)) padding-box,
+            var(--orbit) border-box;
           color: var(--bg);
-          padding: 18px 24px;
+          padding: 17px 25px;
           min-height: 56px;
           font-size: 14px;
           font-weight: 700;
-          transition: transform 0.25s;
+          animation: orbit-border 7s linear infinite;
         }
-        .gator-home .primary-link:hover {
-          transform: translateY(-3px);
+        .gator-home .primary-link::before {
+          content: "";
+          position: absolute;
+          inset: -2px;
+          z-index: -1;
+          background: var(--orbit);
+          filter: blur(4px);
+          opacity: 0.15;
+          pointer-events: none;
+          transition: opacity 0.3s;
         }
-        .gator-home .primary-link span {
-          font-size: 24px;
+        @media (hover: hover) {
+          .gator-home .primary-link:hover {
+            --fill: color-mix(in oklab, var(--primary) 82%, white);
+          }
+          .gator-home .primary-link:hover::before {
+            opacity: 0.35;
+          }
+        }
+        .gator-home .primary-link:focus-visible::before {
+          opacity: 0.35;
+        }
+        .gator-home .primary-link:active {
+          --fill: color-mix(in oklab, var(--primary) 85%, black);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .gator-home .primary-link {
+            --border-angle: 150deg;
+          }
         }
         .gator-home .motion-toggle {
           display: flex;
@@ -1353,16 +1395,16 @@ export default function Home() {
         .gator-home .section-head {
           display: flex;
           flex-direction: column;
-          align-items: center;
-          text-align: center;
-          margin-bottom: 36px;
+          align-items: flex-start;
+          text-align: left;
+          margin-bottom: 44px;
         }
         .gator-home .section-title {
           position: relative;
           color: var(--text);
-          font: 400 clamp(40px, 5.8vw, 92px) / 0.95 var(--font-display);
-          letter-spacing: -0.04em;
-          text-transform: uppercase;
+          font: 400 clamp(52px, 9vw, 148px) / 0.9 var(--font-display);
+          letter-spacing: -0.045em;
+          text-wrap: balance;
         }
         .gator-home .selected {
           background: #080d08;
@@ -1384,10 +1426,6 @@ export default function Home() {
           font: 400 clamp(38px, 5.5vw, 86px)/1.02 var(--font-display);
           letter-spacing: -0.04em;
           text-wrap: balance;
-        }
-        .gator-home .about-lead em {
-          font-size: 1.2em;
-          color: var(--primary);
         }
         .gator-home .about-copy {
           max-width: 610px;
@@ -1444,7 +1482,11 @@ export default function Home() {
         }
         .gator-home .seal-ring {
           transform-origin: 100px 100px;
-          animation: seal-spin 32s linear infinite;
+          animation: seal-spin 32s linear infinite paused;
+        }
+        .gator-home .seal:hover .seal-ring,
+        .gator-home .seal:focus-visible .seal-ring {
+          animation-play-state: running;
         }
         .gator-home .seal-reverse .seal-ring {
           animation-direction: reverse;
@@ -1492,12 +1534,13 @@ export default function Home() {
         }
         .gator-home .contact h2 {
           position: relative;
-          font: 400 clamp(56px, 9vw, 150px)/0.94 var(--font-display);
-          text-transform: uppercase;
-          letter-spacing: -0.035em;
-          text-wrap: balance;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          font: 400 clamp(64px, 12vw, 200px)/0.88 var(--font-display);
+          letter-spacing: -0.05em;
           margin: 0 0 64px;
-          text-align: center;
+          text-align: left;
         }
         .gator-home .contact-link {
           display: flex;
@@ -1523,52 +1566,20 @@ export default function Home() {
         .gator-home .contact :focus-visible {
           outline-color: var(--bg);
         }
-        .gator-home.motion-ready [data-reveal] {
-          opacity: 0;
-          transform: translateY(24px);
-          transition:
-            opacity 0.7s,
-            transform 0.7s;
-        }
-        .gator-home.motion-ready [data-reveal].is-visible {
-          opacity: 1;
-          transform: none;
-        }
-        .gator-home .hero h1 > span {
-          animation: enter 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-        }
-        .gator-home .hero h1 > span:nth-child(2) {
-          animation-delay: 0.12s;
-        }
-        .gator-home .hero h1 > span:nth-child(3) {
-          animation-delay: 0.24s;
-        }
-        @keyframes enter {
-          from {
-            opacity: 0;
-            translate: 0 25px;
-            clip-path: inset(100% 0 0);
-          }
-          to {
-            opacity: 1;
-            translate: 0 0;
-            clip-path: inset(0);
-          }
-        }
         @media (min-width: 1800px) {
           .gator-home .hero-composition {
-            min-height: 480px;
+            min-height: 400px;
           }
         }
         @media (max-width: 1000px) {
           .gator-home .hero-composition {
-            min-height: 360px;
+            min-height: 300px;
           }
           .gator-home .hero h1 {
             font-size: 4.4vw;
           }
           .gator-home .sculpture-stage {
-            min-height: 340px;
+            min-height: 280px;
           }
           .gator-home .hero-bottom {
             gap: 22px;
@@ -1612,7 +1623,8 @@ export default function Home() {
             padding-top: 22px;
           }
           .gator-home .hero-top {
-            font-size: 11px;
+            font-size: 10px;
+            padding-bottom: 12px;
           }
           .gator-home .hero-composition {
             grid-template-columns: 1fr;
@@ -1709,11 +1721,6 @@ export default function Home() {
         .gator-home.motion-paused *::after {
           animation-play-state: paused !important;
         }
-        .gator-home.motion-paused [data-reveal] {
-          opacity: 1;
-          transform: none;
-          transition: none;
-        }
         .gator-home.motion-paused .word-reveal span {
           color: var(--text);
         }
@@ -1726,10 +1733,6 @@ export default function Home() {
           .gator-home *::after {
             animation: none !important;
             transition: none !important;
-          }
-          .gator-home.motion-ready [data-reveal] {
-            opacity: 1;
-            transform: none;
           }
           .gator-home .word-reveal span.is-muted {
             color: var(--text);

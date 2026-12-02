@@ -20,26 +20,54 @@ const manrope = Manrope({
 });
 /* Project data */
 const HOME = "/";
-const projects = [
+/* "site" projects link to the live website and show a desktop screenshot
+   anchored to its top; "poster" projects link to the Instagram case study. */
+type Project = {
+  title: string;
+  category: string;
+  kind: "site" | "poster";
+  href: string;
+  image: string;
+};
+const projects: Project[] = [
   {
     title: "Clean",
     category: "Laundry booking",
+    kind: "poster",
+    href: "https://www.instagram.com/gator.gd/p/DeEAQ1BjzAy/",
     image: "/project-clean.jpg",
-    post: "DeEAQ1BjzAy",
   },
   {
     title: "bilai.",
     category: "Cat adoption",
-    image: "/project-bilai.jpg",
-    post: "DdgzUE5j68j",
+    kind: "site",
+    href: "https://bilaibd.com",
+    image: "/projects/bilai.webp",
   },
   {
     title: "Giftour",
-    category: "Travel app",
+    category: "Inclusive travel",
+    kind: "poster",
+    href: "https://www.instagram.com/gator.gd/p/DdZJfl3j2Y1/",
     image: "/project-giftour.jpg",
-    post: "DdZJfl3j2Y1",
+  },
+  {
+    title: "Ariq Arko",
+    category: "Personal portfolio",
+    kind: "site",
+    href: "https://ariq-arko-portfolio.vercel.app",
+    image: "/projects/ariq-arko.webp",
+  },
+  {
+    title: "Felix Controls",
+    category: "Building automation",
+    kind: "site",
+    href: "https://felixbd.com",
+    image: "/projects/felix.webp",
   },
 ];
+const pad = (value: number) => String(value).padStart(2, "0");
+const TOTAL = pad(projects.length);
 type Action = "up" | "down" | "left" | "right" | "a" | "b" | "select" | "start";
 const meshNames: Record<Action, string> = {
   up: "gba_dpad",
@@ -84,9 +112,7 @@ function Gameboy({
       }
       if (action === "a" || action === "start") {
         if (navigation.current) clearTimeout(navigation.current);
-        const url =
-          `https://www.instagram.com/gator.gd/p/` +
-          `${projects[index.current].post}/`;
+        const url = projects[index.current].href;
         navigation.current = setTimeout(() => {
           window.location.assign(url);
         }, 100);
@@ -198,7 +224,9 @@ function Gameboy({
       ctx.fillStyle = "#1b321c";
       ctx.font = `500 24px ${mono.style.fontFamily}`;
       ctx.fillText("GATOR / WORK", 26, 40);
-      ctx.fillText(`0${index.current + 1} / 03`, 610, 40);
+      ctx.textAlign = "right";
+      ctx.fillText(`${pad(index.current + 1)} / ${TOTAL}`, 742, 40);
+      ctx.textAlign = "left";
       if (image?.complete && image.naturalWidth) {
         const scale = Math.max(768 / image.width, 292 / image.height);
         ctx.save();
@@ -206,10 +234,13 @@ function Gameboy({
         ctx.rect(0, 62, 768, 292);
         ctx.clip();
         ctx.filter = "grayscale(1) contrast(1.12)";
+        /* Website screenshots keep their header and hero in view. */
+        const top =
+          current.kind === "site" ? 0 : (292 - image.height * scale) / 2;
         ctx.drawImage(
           image,
           (768 - image.width * scale) / 2,
-          62 + (292 - image.height * scale) / 2,
+          62 + top,
           image.width * scale,
           image.height * scale,
         );
@@ -225,7 +256,16 @@ function Gameboy({
       }
       ctx.font = `500 20px ${mono.style.fontFamily}`;
       ctx.fillText(`${current.category} · 2026`.toUpperCase(), 26, 389);
-      ctx.font = `400 54px ${archivo.style.fontFamily}`;
+      /* Shrink long titles so they never run off the LCD. */
+      let size = 54;
+      ctx.font = `400 ${size}px ${archivo.style.fontFamily}`;
+      while (
+        size > 32 &&
+        ctx.measureText(current.title.toUpperCase()).width > 716
+      ) {
+        size -= 2;
+        ctx.font = `400 ${size}px ${archivo.style.fontFamily}`;
+      }
       ctx.fillText(current.title.toUpperCase(), 26, 450);
       ctx.font = `500 20px ${mono.style.fontFamily}`;
       ctx.fillText(
@@ -233,7 +273,13 @@ function Gameboy({
         26,
         490,
       );
-      ctx.fillText("A : INSTAGRAM", 560, 490);
+      ctx.textAlign = "right";
+      ctx.fillText(
+        current.kind === "site" ? "A : VISIT SITE" : "A : INSTAGRAM",
+        742,
+        490,
+      );
+      ctx.textAlign = "left";
       ctx.fillStyle = "#19381918";
       for (let line = 0; line < 512; line += 5) {
         ctx.fillRect(0, line, 768, 1);
@@ -759,10 +805,7 @@ function Gameboy({
       {error && (
         <p role="status" className="pb-3 text-center text-xs text-[#b9dca4]">
           {error}{" "}
-          <a
-            href={`https://www.instagram.com/gator.gd/p/${project.post}/`}
-            className="underline"
-          >
+          <a href={project.href} className="underline">
             View {project.title}
           </a>
         </p>
@@ -771,11 +814,7 @@ function Gameboy({
       {error && (
         <div className="flex flex-wrap justify-center gap-3 pb-4">
           {projects.map((item) => (
-            <a
-              key={item.post}
-              className="underline"
-              href={`https://www.instagram.com/gator.gd/p/${item.post}/`}
-            >
+            <a key={item.title} className="underline" href={item.href}>
               {item.title}
             </a>
           ))}
@@ -783,7 +822,7 @@ function Gameboy({
         </div>
       )}
       <p role="status" className="sr-only">
-        {project.title}, project {selected + 1} of 3.
+        {project.title}, project {selected + 1} of {projects.length}.
       </p>
       <style jsx global>{`
         .gator-model {
@@ -964,9 +1003,6 @@ function Background() {
           backgroundPosition: "center",
         }}
       />
-      {/* Lighting */}
-      <div className="gator-glow gator-glow-left" />
-      <div className="gator-glow gator-glow-right" />
       <div className="gator-floor" />
       {/* vectors */}
       <svg
@@ -1029,37 +1065,6 @@ function Background() {
           mix-blend-mode: screen;
           mask-image: linear-gradient(transparent, black 28%);
         }
-        .gator-background .gator-glow {
-          position: absolute;
-          width: 65vw;
-          height: 80vh;
-          min-width: 500px;
-          border-radius: 50%;
-          mix-blend-mode: screen;
-          opacity: 0.65;
-        }
-        .gator-background .gator-glow-left {
-          left: -27vw;
-          top: -22vh;
-          background: radial-gradient(
-            ellipse,
-            #71c84830,
-            #427b3514 30%,
-            transparent 68%
-          );
-          animation: gator-left 20s ease-in-out infinite alternate;
-        }
-        .gator-background .gator-glow-right {
-          right: -28vw;
-          top: 6vh;
-          background: radial-gradient(
-            ellipse,
-            #51a68a24,
-            #3963420d 35%,
-            transparent 68%
-          );
-          animation: gator-right 24s ease-in-out infinite alternate;
-        }
         .gator-floor {
           position: absolute;
           width: 65%;
@@ -1078,16 +1083,6 @@ function Background() {
           opacity: 0.45;
           stroke-dasharray: 60 500;
           animation: gator-trace 14s linear infinite;
-        }
-        @keyframes gator-left {
-          to {
-            transform: translate(18vw, 12vh) rotate(18deg);
-          }
-        }
-        @keyframes gator-right {
-          to {
-            transform: translate(-12vw, -10vh) rotate(-12deg);
-          }
         }
         @keyframes gator-vectors {
           to {
@@ -1228,7 +1223,7 @@ export default function Work() {
               <p
                 className={`text-[10px] tracking-widest text-[#adba9f] ${mono.className}`}
               >
-                0{selected + 1} / 03
+                {pad(selected + 1)} / {TOTAL}
               </p>
               <h1
                 className={`mt-1 text-[clamp(28px,3.4vw,52px)] leading-none tracking-[-0.045em] uppercase ${archivo.className}`}
@@ -1270,7 +1265,10 @@ export default function Work() {
             <dl className="my-[18px] grid gap-[17px]">
               {[
                 ["D-PAD", "Browse projects in either direction."],
-                ["A / START", "Open the selected Instagram post."],
+                [
+                  "A / START",
+                  "Open the live site, or the Instagram case study for concept work.",
+                ],
                 ["B", "Return straight to the homepage."],
                 [
                   "ROTATE",

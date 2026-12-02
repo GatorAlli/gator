@@ -128,4 +128,8 @@
   html {
     @apply font-mono;
   }
+  ::selection {
+    background-color: var(--theme);
+    color: #0b0b0b;
+  }
 }
