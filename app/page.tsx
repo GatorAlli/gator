@@ -53,8 +53,9 @@ function RotatingG() {
     } catch {
       return;
     }
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.9;
+    /* Neutral tone mapping keeps the logo's saturated greens from washing out */
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1;
     const canvas = renderer.domElement;
     canvas.tabIndex = 0;
     canvas.setAttribute(
@@ -68,17 +69,19 @@ function RotatingG() {
       modelSize = new THREE.Vector3();
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 30);
     camera.position.z = 5.6;
-    scene.add(pivot, new THREE.HemisphereLight(0xe4f2b8, 0x143419, 1));
-    const key = new THREE.DirectionalLight(0xf1ffd8, 2.2);
+    scene.add(pivot, new THREE.HemisphereLight(0xffffff, 0x143419, 0.75));
+    const key = new THREE.DirectionalLight(0xffffff, 1.4);
     key.position.set(-3, 4, 5);
     scene.add(key);
-    const edge = new THREE.DirectionalLight(0xc1f292, 1.2);
+    const edge = new THREE.DirectionalLight(0xffffff, 0.5);
     edge.position.set(4, 0.5, 2);
     scene.add(edge);
     const pmrem = new THREE.PMREMGenerator(renderer);
     const room = new RoomEnvironment();
     const environment = pmrem.fromScene(room, 0.04);
     scene.environment = environment.texture;
+    /* Low env intensity so the letters keep the nav logo's greens instead of washing out */
+    scene.environmentIntensity = 0.15;
     room.dispose();
     pmrem.dispose();
     let alive = true,
@@ -673,20 +676,15 @@ export default function Home() {
           </div>
           <div className="hero-composition">
             <h1 id="hero-title">
-              <span>Good ideas.</span>
-              <span>Wild</span>
+              <span>Websites that don’t suck.</span>
               <span>
-                <em>execution.</em>
+                <em>Designed with character.</em>
               </span>
+              <span>Built around people.</span>
             </h1>
             <RotatingG />
           </div>
           <div className="hero-bottom">
-            <p>
-              Websites that don’t suck.
-              <br />
-              Designed with character. Built around people.
-            </p>
             <Link className="primary-link" href="/work">
               Explore our work
             </Link>
@@ -984,7 +982,7 @@ export default function Home() {
           margin: auto;
         }
         .gator-home .hero h1 {
-          font: 400 clamp(64px, 7.8vw, 130px)/0.95 var(--font-display);
+          font: 400 clamp(36px, 4.3vw, 72px)/1 var(--font-display);
           letter-spacing: -0.07em;
           z-index: 2;
           pointer-events: none;
@@ -994,8 +992,8 @@ export default function Home() {
           padding-bottom: 0.065em;
         }
         .gator-home .hero h1 em {
-          font-size: 1.24em;
-          line-height: 0.8;
+          font-size: 1.15em;
+          line-height: 0.9;
           letter-spacing: -0.05em;
           color: var(--primary);
         }
@@ -1057,11 +1055,8 @@ export default function Home() {
           padding-top: 26px;
           border-top: 1px solid var(--line);
         }
-        .gator-home .hero-bottom p {
-          font-size: 15px;
-          line-height: 1.65;
-          color: var(--muted);
-          margin-right: auto;
+        .gator-home .hero-bottom .primary-link {
+          margin-left: auto;
         }
         .gator-home .primary-link {
           display: inline-flex;
@@ -1264,16 +1259,13 @@ export default function Home() {
             min-height: 460px;
           }
           .gator-home .hero h1 {
-            font-size: 8.2vw;
+            font-size: 4.4vw;
           }
           .gator-home .sculpture-stage {
             min-height: 440px;
           }
           .gator-home .hero-bottom {
             gap: 22px;
-          }
-          .gator-home .hero-bottom p {
-            font-size: 13px;
           }
           .gator-home .primary-link {
             gap: 22px;
@@ -1332,8 +1324,8 @@ export default function Home() {
             padding-top: 34px;
           }
           .gator-home .hero h1 {
-            font-size: clamp(52px, 13vw, 88px);
-            line-height: 0.9;
+            font-size: clamp(30px, 7.6vw, 56px);
+            line-height: 1;
             position: relative;
           }
           .gator-home .sculpture-stage {
@@ -1346,9 +1338,8 @@ export default function Home() {
             gap: 20px;
             padding-top: 20px;
           }
-          .gator-home .hero-bottom p {
-            width: 100%;
-            font-size: 14px;
+          .gator-home .hero-bottom .primary-link {
+            margin-left: 0;
           }
           .gator-home .primary-link {
             flex: 1;
@@ -1441,7 +1432,7 @@ export default function Home() {
             height: 285px;
           }
           .gator-home .hero h1 {
-            font-size: 13vw;
+            font-size: 7.4vw;
           }
           .gator-home .motion-toggle {
             font-size: 9px;
