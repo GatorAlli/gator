@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { publicAssetPath } from "@/lib/utils";
 import ContactForm from "./components/ContactForm";
+import NavBar from "./components/NavBar";
 import {
   Archivo_Black,
   Caveat,
@@ -85,6 +86,10 @@ function RotatingG() {
     scene.environmentIntensity = 0.15;
     room.dispose();
     pmrem.dispose();
+    let narrow = false;
+    /* Intro: 0 until the first 3D frame is drawn, then the time it was shown */
+    let revealPending = false,
+      introStart = 0;
     let alive = true,
       visible = true,
       frame = 0,
@@ -123,13 +128,15 @@ function RotatingG() {
       camera.aspect = w / h;
       camera.position.z = 5.6;
       camera.updateProjectionMatrix();
-      /* Scale the word to fill ~88% of the visible width or ~70% of the height */
+      /* Phones get a smaller word and a softer sway so the letters don't skew */
+      narrow = w < 560;
+      /* Scale the word to fill ~88% (phones ~78%) of the visible width or ~70% of the height */
       if (modelSize.x > 0) {
         const viewH =
           2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 5.6;
         model.scale.setScalar(
           Math.min(
-            (viewH * camera.aspect * 0.88) / modelSize.x,
+            (viewH * camera.aspect * (narrow ? 0.78 : 0.88)) / modelSize.x,
             (viewH * 0.7) / modelSize.y,
           ),
         );
@@ -143,25 +150,39 @@ function RotatingG() {
     function draw(now: number) {
       frame = 0;
       if (!alive || !visible || document.hidden) return;
-      if (!drag && !motion.matches && now - last < 30) {
-        schedule();
-        return;
-      }
       const dt = Math.min(0.04, (now - last) / 1000 || 0.016);
       last = now;
       if (!motion.matches) clock += dt;
       const ease = motion.matches ? 1 : 1 - Math.exp(-dt / 0.09);
       currentX += (targetX - currentX) * ease;
       currentY += (targetY - currentY) * ease;
+      /* Intro eases the word up and round into place while the canvas fades in */
+      const intro =
+        motion.matches || !introStart
+          ? 1
+          : 1 - Math.pow(1 - Math.min(1, (now - introStart) / 1400), 3);
       /* Gentle sway keeps the word readable instead of spinning it backwards */
       pivot.rotation.set(
-        0.12 + currentX,
-        -0.25 + currentY + Math.sin(clock * 0.45) * 0.4,
-        -0.05,
+        (narrow ? 0.06 : 0.12) + currentX,
+        (narrow ? -0.1 : -0.25) +
+          currentY +
+          Math.sin(clock * 0.45) * (narrow ? 0.2 : 0.4) -
+          (1 - intro) * 0.45,
+        narrow ? 0 : -0.05,
       );
-      pivot.position.y = motion.matches ? 0 : Math.sin(clock * 0.55) * 0.04;
+      pivot.position.y =
+        (motion.matches ? 0 : Math.sin(clock * 0.55) * 0.04) -
+        (1 - intro) * 0.12;
+      pivot.scale.setScalar(0.92 + intro * 0.08);
       renderer.render(scene, camera);
+      /* Reveal only once a real frame exists, so the fade never shows a blank canvas */
+      if (revealPending) {
+        revealPending = false;
+        introStart = now;
+        setReady(true);
+      }
       if (
+        intro < 1 ||
         !motion.matches ||
         Math.abs(targetX - currentX) + Math.abs(targetY - currentY) > 0.001
       )
@@ -186,7 +207,7 @@ function RotatingG() {
         gltf.scene.position.sub(box.getCenter(new THREE.Vector3()));
         model.add(gltf.scene);
         pivot.add(model);
-        setReady(true);
+        revealPending = true;
         fit();
       },
       undefined,
@@ -809,69 +830,12 @@ function FallingDots() {
 
 /* Homepage */
 export default function Home() {
-  const [menu, setMenu] = useState(false);
-  useEffect(() => {
-    const close = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenu(false);
-    };
-    const compact = matchMedia("(max-width:760px)");
-    const change = () => {
-      if (!compact.matches) setMenu(false);
-    };
-    window.addEventListener("keydown", close);
-    compact.addEventListener("change", change);
-    return () => {
-      window.removeEventListener("keydown", close);
-      compact.removeEventListener("change", change);
-    };
-  }, []);
   return (
     <div
       className={`gator-home ${archivo.variable} ${cursive.variable} ${mono.variable} ${manrope.variable}`}
     >
       {/* Navbar */}
-      <header className="site-header">
-        <Link className="header-logo" href="/" aria-label="Gator home">
-          <img
-            src={publicAssetPath("/gator-logo.png")}
-            width="480"
-            height="153"
-            alt="Gator"
-          />
-        </Link>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          <Link href="/work">Work</Link>
-          <Link href="#about">Studio</Link>
-          <Link href="#contact">Contact</Link>
-        </nav>
-        <button
-          className="menu-button"
-          aria-label={menu ? "Close menu" : "Open menu"}
-          aria-controls="home-mobile-nav"
-          aria-expanded={menu}
-          onClick={() => setMenu(!menu)}
-        >
-          <span />
-          <span />
-        </button>
-        {menu && (
-          <nav
-            id="home-mobile-nav"
-            className="home-mobile-nav"
-            aria-label="Mobile navigation"
-          >
-            <Link href="/work" onClick={() => setMenu(false)}>
-              Work
-            </Link>
-            <Link href="#about" onClick={() => setMenu(false)}>
-              Studio
-            </Link>
-            <Link href="#contact" onClick={() => setMenu(false)}>
-              Contact
-            </Link>
-          </nav>
-        )}
-      </header>
+      <NavBar />
       {/* Homepage */}
       <main id="main">
         <section className="hero" id="top" aria-labelledby="hero-title">
@@ -1018,8 +982,8 @@ export default function Home() {
           <div className="contact-channels">
             <Link
               className="contact-channel"
-              href="mailto:hello@gator.studio"
-              aria-label="Email Gator at hello@gator.studio"
+              href="mailto:gator.alli.dev@gmail.com"
+              aria-label="Email Gator at gator.alli.dev@gmail.com"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -1034,7 +998,7 @@ export default function Home() {
                 <path d="m3 6 9 7 9-7"></path>
               </svg>
               <span>
-                Email<small>hello@gator.studio</small>
+                Email<small>gator.alli.dev@gmail.com</small>
               </span>
             </Link>
             <Link
@@ -1150,70 +1114,6 @@ export default function Home() {
         .gator-home .skip-link:focus {
           top: 12px;
         }
-        .gator-home .site-header {
-          height: 88px;
-          position: sticky;
-          top: 0;
-          z-index: 30;
-          padding: 0 var(--gutter);
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          background: #050805f5;
-          backdrop-filter: blur(14px);
-        }
-        .gator-home .header-logo {
-          display: block;
-          width: 128px;
-          flex-shrink: 0;
-        }
-        .gator-home .desktop-nav {
-          display: flex;
-          gap: 40px;
-          align-items: center;
-          font: 500 12px/1 var(--font-mono);
-          text-transform: uppercase;
-        }
-        .gator-home .desktop-nav a {
-          padding: 15px 0;
-          position: relative;
-        }
-        .gator-home .desktop-nav a::after {
-          content: "";
-          position: absolute;
-          bottom: 6px;
-          left: 0;
-          width: 100%;
-          height: 1px;
-          background: var(--primary);
-          transform: scaleX(0);
-          transform-origin: left;
-          transition: transform 0.25s;
-        }
-        .gator-home .desktop-nav a:hover::after {
-          transform: scaleX(1);
-        }
-        .gator-home .desktop-nav span {
-          margin-left: 10px;
-          color: var(--primary);
-        }
-        .gator-home .menu-button {
-          display: none;
-        }
-        .gator-home .home-mobile-nav {
-          position: absolute;
-          top: 100%;
-          left: 0;
-          right: 0;
-          background: var(--bg);
-          padding: 20px;
-          border-bottom: 1px solid var(--line);
-        }
-        .gator-home .home-mobile-nav a {
-          display: block;
-          padding: 16px 0;
-          font-size: 24px;
-        }
         .gator-home .hero {
           padding: 24px var(--gutter) 28px;
           display: flex;
@@ -1281,7 +1181,7 @@ export default function Home() {
           inset: 0;
           display: block;
           opacity: 0;
-          transition: opacity 0.4s;
+          transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
           touch-action: pan-y;
           cursor: grab;
           outline-offset: -10px;
@@ -1289,23 +1189,38 @@ export default function Home() {
         .gator-home .sculpture-stage canvas:active {
           cursor: grabbing;
         }
+        /* Flat logo holds the space while the model loads, sized like the 3D word */
         .gator-home .sculpture-fallback {
           position: absolute;
           inset: 0;
+          display: grid;
+          place-items: center;
+          transition:
+            opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+            scale 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0s 0.9s;
         }
         .gator-home .sculpture-fallback img {
-          width: 100%;
-          height: 100%;
+          width: 88%;
+          max-height: 70%;
           object-fit: contain;
         }
         .gator-home .sculpture-stage.is-rendered canvas {
           opacity: 1;
         }
         .gator-home .sculpture-stage.is-rendered .sculpture-fallback {
+          opacity: 0;
+          scale: 0.96;
           visibility: hidden;
+        }
+        @media (max-width: 559px) {
+          .gator-home .sculpture-fallback img {
+            width: 78%;
+          }
         }
         .gator-home .hero-bottom {
           position: relative;
+          isolation: isolate;
           display: flex;
           align-items: center;
           gap: 40px;
@@ -1339,8 +1254,9 @@ export default function Home() {
             #2a8200 230deg,
             #1d5a00 360deg
           );
+          /* No isolation here: the ::before glow must sit behind this fill, so the
+             stacking context lives on .hero-bottom instead. */
           position: relative;
-          isolation: isolate;
           display: inline-flex;
           align-items: center;
           justify-content: space-between;
@@ -1607,29 +1523,6 @@ export default function Home() {
           .gator-home {
             scroll-padding-top: 70px;
           }
-          .gator-home .site-header {
-            height: 70px;
-          }
-          .gator-home .header-logo {
-            width: 108px;
-          }
-          .gator-home .desktop-nav {
-            display: none;
-          }
-          .gator-home .menu-button {
-            display: grid;
-            gap: 7px;
-            place-content: center;
-            background: none;
-            border: 0;
-            width: 44px;
-            height: 44px;
-          }
-          .gator-home .menu-button span {
-            width: 22px;
-            height: 1px;
-            background: var(--text);
-          }
           .gator-home .hero {
             padding-top: 22px;
           }
@@ -1647,22 +1540,25 @@ export default function Home() {
             line-height: 1;
             position: relative;
           }
+          /* The wordmark is ~3:1, so size the stage from the width, not a fixed height */
           .gator-home .sculpture-stage {
-            height: 340px;
+            height: clamp(170px, 50vw, 260px);
             min-height: 0;
-            margin-top: -10px;
+            margin-top: 8px;
           }
           .gator-home .hero-bottom {
             flex-wrap: wrap;
+            justify-content: center;
             gap: 20px;
             padding-top: 20px;
           }
           .gator-home .hero-bottom .primary-link {
-            margin-left: 0;
+            margin-inline: auto;
           }
           .gator-home .primary-link {
             flex: 1;
             max-width: 300px;
+            justify-content: center;
           }
           .gator-home .motion-toggle {
             margin-left: auto;
@@ -1712,9 +1608,6 @@ export default function Home() {
         @media (max-width: 380px) {
           .gator-home .hero-top {
             font-size: 10px;
-          }
-          .gator-home .sculpture-stage {
-            height: 285px;
           }
           .gator-home .hero h1 {
             font-size: 7.4vw;
@@ -2065,7 +1958,6 @@ export default function Home() {
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          .gator-home .header-logo img,
           .gator-home .contact-channel,
           .gator-home .contact-channel .channel-arrow,
           .gator-home .seal-fill {
@@ -2073,54 +1965,6 @@ export default function Home() {
           }
           .gator-home .seal-ring {
             animation: none;
-          }
-          .gator-home .header-logo:hover img,
-          .gator-home .header-logo:focus-visible img,
-          .gator-home .work-page .header-logo:hover img,
-          .gator-home .work-page .header-logo:focus-visible img {
-            animation: none;
-            transform: none;
-            filter: drop-shadow(0 0 7px #74da4644);
-          }
-        }
-        .gator-home.motion-paused .header-logo img {
-          animation: none;
-          transition: none;
-          transform: none;
-        }
-        .gator-home .site-header {
-          background: #000;
-          backdrop-filter: none;
-        }
-        /* Original artwork, animated only while its link is hovered or focused. */
-        .gator-home .header-logo img {
-          transform-origin: 50% 55%;
-          transition:
-            transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
-            filter 0.3s;
-        }
-        .gator-home .header-logo:hover img,
-        .gator-home .header-logo:focus-visible img,
-        .gator-home .work-page .header-logo:hover img,
-        .gator-home .work-page .header-logo:focus-visible img {
-          animation: logo-boil 0.5s steps(1, end) infinite;
-          filter: drop-shadow(0 0 10px #74da4655);
-        }
-        .gator-home .header-logo:active img,
-        .gator-home .work-page .header-logo:active img {
-          animation: none;
-          transform: scale(0.94);
-        }
-        /* Hand-drawn "boil": the logo redraws itself in tiny jittering frames. */
-        @keyframes logo-boil {
-          0% {
-            transform: rotate(-1.2deg) scale(1.04);
-          }
-          33% {
-            transform: rotate(1deg) scale(1.055);
-          }
-          66% {
-            transform: rotate(-0.5deg) scale(1.035);
           }
         }
         /* Rotating projects. Cards are placed by data-offset: 0 is the front

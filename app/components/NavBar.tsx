@@ -16,10 +16,6 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };

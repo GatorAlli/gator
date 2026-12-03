@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import NavBar from "../components/NavBar";
 import { publicAssetPath } from "@/lib/utils";
 import { Archivo_Black, IBM_Plex_Mono, Manrope } from "next/font/google";
 import * as THREE from "three";
@@ -1113,7 +1114,6 @@ function Background() {
 export default function Work() {
   const [selected, setSelected] = useState(0);
   const [guide, setGuide] = useState(false);
-  const [menu, setMenu] = useState(false);
   const guideRef = useRef<HTMLDivElement>(null);
   const guideButton = useRef<HTMLButtonElement>(null);
   const project = projects[selected];
@@ -1138,7 +1138,6 @@ export default function Work() {
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setGuide(false);
-        setMenu(false);
         guideButton.current?.focus();
       }
     };
@@ -1154,58 +1153,7 @@ export default function Work() {
       {/* Background */}
       <Background />
       {/* Navbar */}
-      <header className="gator-header relative z-40 flex shrink-0 items-center justify-between border-b border-[#374532] bg-black">
-        <Link href={HOME} aria-label="Gator home">
-          <img
-            src={publicAssetPath("/gator-logo.png")}
-            alt="Gator"
-            className="gator-logo h-auto w-32 transition duration-300 hover:-translate-y-1 hover:-rotate-3 hover:drop-shadow-[0_0_10px_#79c94b66]"
-          />
-        </Link>
-        <nav
-          aria-label="Main navigation"
-          className={`gator-desktop-nav flex gap-10 text-xs font-medium uppercase ${mono.className}`}
-        >
-          <Link href="/work" aria-current="page" className="text-[#7ee34b]">
-            Work
-          </Link>
-          <Link href="/#about">Studio</Link>
-          <Link href="/#contact">Contact</Link>
-        </nav>
-        {/* Mobile navigation */}
-        <button
-          className="gator-menu"
-          aria-label={menu ? "Close menu" : "Open menu"}
-          aria-expanded={menu}
-          aria-controls="gator-mobile-nav"
-          onClick={() => setMenu(!menu)}
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <path d="M4 5h16M4 12h16M4 19h16" />
-          </svg>
-        </button>
-        {menu && (
-          <nav
-            id="gator-mobile-nav"
-            className={`gator-mobile-nav ${mono.className}`}
-            aria-label="Mobile navigation"
-          >
-            <Link href="/work" onClick={() => setMenu(false)}>
-              Work
-            </Link>
-            <Link href="/#about">Studio</Link>
-            <Link href="/#contact">Contact</Link>
-          </nav>
-        )}
-      </header>
+      <NavBar />
       <main className="gator-main relative z-10 mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col">
         {/* Project heading */}
         <div className="gator-toolbar absolute z-20 flex items-center justify-between gap-6">
@@ -1314,10 +1262,6 @@ export default function Work() {
       </main>
       {/* Work page */}
       <style jsx global>{`
-        .gator-header {
-          height: 88px;
-          padding-inline: clamp(20px, 4vw, 76px);
-        }
         .gator-main {
           padding: 6px 40px 12px;
         }
@@ -1336,44 +1280,6 @@ export default function Work() {
         }
         .gator-stage {
           filter: drop-shadow(0 40px 32px #0006);
-        }
-        .gator-menu {
-          display: none;
-        }
-        .gator-desktop-nav a {
-          position: relative;
-          padding: 15px 0;
-        }
-        .gator-desktop-nav a::after {
-          content: "";
-          position: absolute;
-          bottom: 6px;
-          left: 0;
-          right: 0;
-          height: 1px;
-          background: #7ee34b;
-          transform: scaleX(0);
-          transform-origin: right;
-          transition: transform 0.25s;
-        }
-        .gator-desktop-nav a:hover::after {
-          transform: scaleX(1);
-          transform-origin: left;
-        }
-        .gator-mobile-nav {
-          position: absolute;
-          top: 100%;
-          left: 0;
-          right: 0;
-          display: grid;
-          background: #050805;
-          border-bottom: 1px solid #374532;
-        }
-        .gator-mobile-nav a {
-          padding: 18px;
-          border-top: 1px solid #374532;
-          font-size: 13px;
-          text-transform: uppercase;
         }
         .gator-work button:focus-visible,
         .gator-work a:focus-visible {
@@ -1398,22 +1304,6 @@ export default function Work() {
           }
         }
         @media (max-width: 760px) {
-          .gator-header {
-            height: 70px;
-            padding-inline: 20px;
-          }
-          .gator-logo {
-            width: 108px;
-          }
-          .gator-desktop-nav {
-            display: none;
-          }
-          .gator-menu {
-            display: grid;
-            place-items: center;
-            width: 44px;
-            height: 44px;
-          }
           .gator-toolbar {
             top: 8px;
           }

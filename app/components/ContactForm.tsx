@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 /* Contact brief: three one-tap questions, then contact details, sent via mailto */
-const EMAIL = "hello@gator.studio";
+const EMAIL = "gator.alli.dev@gmail.com";
 
 type ChoiceKey = "project" | "budget" | "timeline";
 type ChoiceStep = {

@@ -139,9 +139,11 @@ Update this stack when the user adds technologies such as Drizzle, a database, o
 ├── app/                                     # Next.js routes and application styles
 │   ├── components/                          # Components colocated with app routes
 │   │   ├── ContactForm.tsx                  # Multi-step contact brief sent via mailto
-│   │   └── NavBar.tsx                       # Client navigation component
-│   ├── favicon.ico                          # Browser tab icon
+│   │   └── NavBar.tsx                       # Shared navbar used by the home and work pages
+│   ├── apple-icon.png                       # Apple touch icon, cropped G of the wordmark
+│   ├── favicon.ico                          # Browser tab icon, cropped G of the wordmark
 │   ├── globals.css                          # Tailwind CSS entry point and global theme
+│   ├── icon.png                             # 512px site icon, cropped G of the wordmark
 │   ├── layout.tsx                           # Root layout, metadata, and fonts
 │   ├── page.tsx                             # Home page, 3D hero, and project carousel
 │   └── work/                                # Work route segment
